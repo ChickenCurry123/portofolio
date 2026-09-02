@@ -58,7 +58,7 @@ export default function Hero() {
       {/* FOTO */}
       <div className="absolute inset-0 flex justify-center items-end pointer-events-none">
         <Image
-          src="/hero1..png"
+          src="/325252.png"
           alt="Raihan Ramadhan"
           width={640}
           height={10000}
@@ -88,9 +88,6 @@ export default function Hero() {
           </div>
 
           <div className="text-[48px] font-normal leading-[1.05] tracking-[-0.01em]">
-            <div className="block">
-              Freelance
-            </div>
 
             <div className="block space-x-2">
               <span>Designer</span>
