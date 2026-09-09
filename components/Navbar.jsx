@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useSpring, AnimatePresence, useScroll } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import TransitionLink from "./TransitionLink";
+import Link from "next/link";
 import NavMenu from "./NavMenu";
 
 const menuItems = [
@@ -34,25 +34,28 @@ export default function Navbar() {
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
             className="fixed top-0 left-0 w-full z-50 px-[6vw] py-10 flex justify-between items-center pointer-events-auto"
           >
+            {/* LOGO SECTION */}
             <div className="translate-y-3">
-              <TransitionLink href="/">
+              <Link href="/">
                 <MagneticLogo />
-              </TransitionLink>
+              </Link>
             </div>
 
+            {/* NAV LINKS */}
             <div className="flex gap-12 translate-y-5">
               {menuItems.slice(1).map((item) => (
-                <TransitionLink key={item.label} href={item.href}>
+                <Link key={item.label} href={item.href}>
                   <MagneticItem label={item.label} active={active} setActive={setActive}>
                     {item.label}
                   </MagneticItem>
-                </TransitionLink>
+                </Link>
               ))}
             </div>
           </motion.nav>
         )}
       </AnimatePresence>
 
+      {/* BUBBLE MENU TOGGLE */}
       <AnimatePresence>
         {(isScrolled || isOpen) && (
           <motion.div
@@ -60,7 +63,10 @@ export default function Navbar() {
             className="fixed top-0 right-0 z-[9999] pointer-events-auto"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            exit={{ scale: 0, transition: { duration: 0.5, ease: [0.76, 0, 0.24, 1] } }}
+            exit={{
+              scale: 0,
+              transition: { duration: 0.5, ease: [0.76, 0, 0.24, 1] }
+            }}
             transition={{ type: "spring", stiffness: 150, damping: 20, mass: 0.8 }}
             onClick={() => setIsOpen(!isOpen)}
           >
