@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import WorkIntro from "@/components/WorkIntro"; // Intro dengan tulisan "Work"
+import WorkIntro from "@/components/WorkIntro";
 import Navbar from "@/components/Navbar";
 import Curve from "@/components/Curve";
 import Footer from "@/components/Footer";
@@ -21,8 +21,7 @@ export default function WorkPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Mencegah scroll saat loading intro
-    document.body.style.overflow = isLoading ? "hidden" : "auto";
+    document.body.style.overflowY = isLoading ? "hidden" : "auto";
     if (isLoading) {
       window.scrollTo(0, 0);
     }
@@ -30,12 +29,10 @@ export default function WorkPage() {
 
   return (
     <main className="relative bg-[#1C1D20]">
-      {/* Intro Animasi Elastis Khusus Work */}
       <AnimatePresence mode="wait">
         {isLoading && <WorkIntro onFinish={() => setIsLoading(false)} />}
       </AnimatePresence>
 
-      {/* Konten Utama yang terangkat setelah intro selesai */}
       <motion.div
         initial={{ y: "100vh" }}
         animate={{ y: isLoading ? "100vh" : "0" }}
@@ -48,7 +45,6 @@ export default function WorkPage() {
       >
         <Navbar />
 
-        {/* HEADER SECTION */}
         <section className="px-[5vw] pt-[25vh] pb-[10vh]">
           <div className="max-w-[1400px] mx-auto">
             <motion.h1 
@@ -62,7 +58,6 @@ export default function WorkPage() {
           </div>
         </section>
 
-        {/* PROJECT LIST SECTION */}
         <section className="px-[5vw] py-10">
           <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-20">
             {allProjects.map((project, index) => (
@@ -71,11 +66,9 @@ export default function WorkPage() {
           </div>
         </section>
 
-        {/* LENGKUNGAN DINAMIS SAAT SCROLL */}
         <Curve />
       </motion.div>
 
-      {/* FOOTER TETAP DI BAWAH Z-10 */}
       <Footer />
     </main>
   );

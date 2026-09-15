@@ -15,7 +15,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    document.body.style.overflow = isLoading ? "hidden" : "auto";
+    document.body.style.overflowY = isLoading ? "hidden" : "auto";
     if (isLoading) {
       window.scrollTo(0, 0);
     }
