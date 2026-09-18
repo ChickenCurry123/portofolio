@@ -6,8 +6,11 @@ import {
   useSpring,
   useTransform,
   useScroll,
+  useInView,
+  useAnimationControls,
 } from "framer-motion";
-import { useRef, useState } from "react";
+
+import { useRef, useState, useEffect } from "react";
 
 export default function About() {
   const container = useRef(null);
@@ -17,17 +20,100 @@ export default function About() {
 
   const words = phrase.split(" ");
 
+  // ==========================================
+  // SECTION DETECTION
+  // ==========================================
+
+  const isInView = useInView(container, {
+    amount: 0.25,
+  });
+
+  const textControls = useAnimationControls();
+
+  // ==========================================
+  // TEXT REVEAL
+  // ==========================================
+
+  useEffect(() => {
+    if (isInView) {
+      textControls.start("visible");
+    } else {
+      textControls.start("hidden");
+    }
+  }, [isInView, textControls]);
+
+  // ==========================================
+  // SCROLL PROGRESS
+  // ==========================================
+
   const { scrollYProgress } = useScroll({
     target: container,
     offset: ["start end", "end start"],
   });
 
-  const yText = useTransform(scrollYProgress, [0, 1], [0, -80]);
-  const yBola = useTransform(scrollYProgress, [0, 1], [0, -180]);
-  const scaleLine = useTransform(scrollYProgress, [0.1, 0.45], [0, 1]);
+  // ==========================================
+  // MAIN CONTENT PARALLAX
+  // ==========================================
 
-  /* MAGNET LOGIC */
+  const rawTextY = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    [70, 0, -70]
+  );
+
+  const yText = useSpring(rawTextY, {
+    stiffness: 80,
+    damping: 22,
+    mass: 0.8,
+  });
+
+  // ==========================================
+  // BACKGROUND ABOUT
+  // ==========================================
+
+  const rawBackgroundY = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    [80, 0, -80]
+  );
+
+  const backgroundY = useSpring(rawBackgroundY, {
+    stiffness: 60,
+    damping: 20,
+  });
+
+  // ==========================================
+  // BUTTON PARALLAX
+  // ==========================================
+
+  const rawButtonY = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    [120, 0, -120]
+  );
+
+  const yBola = useSpring(rawButtonY, {
+    stiffness: 70,
+    damping: 20,
+    mass: 0.8,
+  });
+
+  // ==========================================
+  // LINE
+  // ==========================================
+
+  const scaleLine = useTransform(
+    scrollYProgress,
+    [0.1, 0.4],
+    [0, 1]
+  );
+
+  // ==========================================
+  // MAGNET BUTTON
+  // ==========================================
+
   const buttonRef = useRef(null);
+
   const [isHovered, setIsHovered] = useState(false);
 
   const mouseX = useMotionValue(0);
@@ -46,94 +132,271 @@ export default function About() {
   const handleMouseMove = (e) => {
     if (!buttonRef.current) return;
 
-    const { left, top, width, height } =
-      buttonRef.current.getBoundingClientRect();
+    const {
+      left,
+      top,
+      width,
+      height,
+    } = buttonRef.current.getBoundingClientRect();
 
-    mouseX.set((e.clientX - (left + width / 2)) * 0.35);
-    mouseY.set((e.clientY - (top + height / 2)) * 0.35);
+    mouseX.set(
+      (e.clientX - (left + width / 2)) * 0.35
+    );
+
+    mouseY.set(
+      (e.clientY - (top + height / 2)) * 0.35
+    );
   };
 
   return (
     <section
       ref={container}
-      className="relative w-full bg-white text-black px-[6vw] pt-60 pb-16 overflow-hidden"
+      className="
+        relative
+        w-full
+        bg-white
+        text-black
+        px-[6vw]
+        pt-60
+        pb-16
+        overflow-hidden
+      "
     >
-      {/* BACKGROUND ABOUT */}
+
+      {/* ==========================================
+          BACKGROUND ABOUT
+      ========================================== */}
+
       <motion.div
-        style={{ y: useTransform(scrollYProgress, [0, 1], [0, -50]) }}
-        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        style={{ y: backgroundY }}
+        className="
+          pointer-events-none
+          absolute
+          inset-0
+          flex
+          items-center
+          justify-center
+        "
       >
-        <span className="text-[22vw] font-semibold uppercase text-black/[0.025] blur-[1px] select-none">
+        <span
+          className="
+            text-[22vw]
+            font-semibold
+            uppercase
+            text-black/[0.025]
+            blur-[1px]
+            select-none
+            whitespace-nowrap
+          "
+        >
           About
         </span>
       </motion.div>
 
+
+      {/* ==========================================
+          CONTENT
+      ========================================== */}
+
       <div className="max-w-[1100px] mx-auto relative z-10">
+
         <motion.div style={{ y: yText }}>
 
-          {/* KALIMAT BESAR */}
-          <div className="flex flex-wrap gap-x-[0.3em] gap-y-[0.2em] mb-12 w-full cursor-default">
+
+          {/* ======================================
+              BIG ABOUT TEXT
+          ====================================== */}
+
+          <div
+            className="
+              flex
+              flex-wrap
+              gap-x-[0.3em]
+              gap-y-[0.2em]
+              mb-12
+              w-full
+              cursor-default
+            "
+          >
+
             {words.map((word, i) => (
-              <span key={i} className="inline-block overflow-hidden py-2">
+
+              <span
+                key={i}
+                className="
+                  inline-block
+                  overflow-hidden
+                  py-[0.08em]
+                "
+              >
+
                 <motion.span
-                  initial={{ y: "100%" }}
-                  whileInView={{ y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{
-                    duration: 0.8,
-                    delay: i * 0.02,
-                    ease: [0.25, 1, 0.5, 1],
+                  initial="hidden"
+                  animate={textControls}
+                  variants={{
+                    hidden: {
+                      y: "110%",
+                    },
+
+                    visible: {
+                      y: "0%",
+                      transition: {
+                        duration: 0.9,
+                        delay: i * 0.025,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
+                    },
                   }}
-                  className="block text-[clamp(1.5rem,2.8vw,2.5rem)] leading-[1.1] font-medium"
+                  className="
+                    block
+                    text-[clamp(1.5rem,2.8vw,2.5rem)]
+                    leading-[1.1]
+                    font-medium
+                    will-change-transform
+                  "
                 >
                   {word}
                 </motion.span>
+
               </span>
+
             ))}
+
           </div>
 
-          <div className="relative w-full h-px bg-neutral-200 mb-10">
+
+          {/* ======================================
+              LINE
+          ====================================== */}
+
+          <div
+            className="
+              relative
+              w-full
+              h-px
+              bg-neutral-200
+              mb-10
+            "
+          >
+
             <motion.div
-              style={{ scaleX: scaleLine, transformOrigin: "left" }}
-              className="absolute inset-0 bg-neutral-800"
+              style={{
+                scaleX: scaleLine,
+                transformOrigin: "left",
+              }}
+              className="
+                absolute
+                inset-0
+                bg-neutral-800
+                will-change-transform
+              "
             />
+
           </div>
 
-          <div className="flex flex-col md:flex-row justify-between gap-16">
+
+          {/* ======================================
+              BOTTOM CONTENT
+          ====================================== */}
+
+          <div
+            className="
+              flex
+              flex-col
+              md:flex-row
+              justify-between
+              gap-16
+            "
+          >
+
+            {/* ====================================
+                LEFT CONTENT
+            ==================================== */}
+
             <div className="space-y-10">
 
-              {/* PARAGRAF */}
-              <p className="max-w-md text-[18px] leading-[1.6] text-neutral-600 italic">
-                The combination of my passion for design, code & interaction
-                positions me in a unique place in the web design world.
+              {/* PARAGRAPH */}
+
+              <p
+                className="
+                  max-w-md
+                  text-[18px]
+                  leading-[1.6]
+                  text-neutral-600
+                  italic
+                "
+              >
+                The combination of my passion for design,
+                code & interaction positions me in a unique
+                place in the web design world.
               </p>
 
-              {/* GRID INFO */}
-              <div className="grid grid-cols-2 gap-x-12 gap-y-8 text-[13px]">
+
+              {/* ==================================
+                  INFO
+              ================================== */}
+
+              <div
+                className="
+                  grid
+                  grid-cols-2
+                  gap-x-12
+                  gap-y-8
+                  text-[13px]
+                "
+              >
+
                 {[
                   ["Location", "Jakarta, ID"],
                   ["Focus", "Fullstack Development"],
                   ["Status", "Available"],
-                  ["Exp.", "1+ Years"],
+                  ["Exp.", "2+ Years"],
                 ].map(([label, value]) => (
-                  <div key={label} className="group w-fit">
-                    <p className="uppercase tracking-widest text-neutral-400 mb-1">
+
+                  <div
+                    key={label}
+                    className="group w-fit"
+                  >
+
+                    <p
+                      className="
+                        uppercase
+                        tracking-widest
+                        text-neutral-400
+                        mb-1
+                      "
+                    >
                       {label}
                     </p>
 
                     <p className="font-medium text-black">
                       {value}
                     </p>
+
                   </div>
+
                 ))}
+
               </div>
+
             </div>
 
-            {/* MAGNET BUTTON */}
-            <motion.div style={{ y: yBola }} className="mt-32">
+
+            {/* ====================================
+                MAGNET BUTTON
+            ==================================== */}
+
+            <motion.div
+              style={{ y: yBola }}
+              className="mt-32"
+            >
+
               <motion.div
                 ref={buttonRef}
-                style={{ x: quickX, y: quickY }}
+                style={{
+                  x: quickX,
+                  y: quickY,
+                }}
                 onMouseMove={handleMouseMove}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => {
@@ -141,22 +404,60 @@ export default function About() {
                   mouseX.set(0);
                   mouseY.set(0);
                 }}
-                className="relative flex h-52 w-52 items-center justify-center rounded-full bg-[#1C1D20] overflow-hidden shadow-xl cursor-pointer"
+                className="
+                  relative
+                  flex
+                  h-52
+                  w-52
+                  items-center
+                  justify-center
+                  rounded-full
+                  bg-[#1C1D20]
+                  overflow-hidden
+                  shadow-xl
+                  cursor-pointer
+                  will-change-transform
+                "
               >
+
+                {/* HOVER BACKGROUND */}
+
                 <motion.div
-                  animate={{ y: isHovered ? "0%" : "100%" }}
-                  transition={{ duration: 0.4 }}
-                  className="absolute inset-0 bg-[#455CE9]"
+                  animate={{
+                    y: isHovered ? "0%" : "100%",
+                  }}
+                  transition={{
+                    duration: 0.4,
+                    ease: [0.76, 0, 0.24, 1],
+                  }}
+                  className="
+                    absolute
+                    inset-0
+                    bg-[#455CE9]
+                  "
                 />
 
-                <span className="relative z-10 text-white text-[18px]">
+                <span
+                  className="
+                    relative
+                    z-10
+                    text-white
+                    text-[18px]
+                  "
+                >
                   About me
                 </span>
+
               </motion.div>
+
             </motion.div>
+
           </div>
+
         </motion.div>
+
       </div>
+
     </section>
   );
 }

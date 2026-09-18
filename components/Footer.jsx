@@ -110,4 +110,4 @@ const curve = useSpring(
       </motion.div>
     </footer>
   );
-}1  
+}
