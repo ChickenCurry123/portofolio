@@ -11,6 +11,7 @@ import {
 } from "framer-motion";
 
 import { useRef, useState, useEffect } from "react";
+import { TransitionLink } from "@/components/PageTransition";
 
 export default function About() {
   const container = useRef(null);
@@ -150,6 +151,7 @@ export default function About() {
 
   return (
     <section
+      id="about"
       ref={container}
       className="
         relative
@@ -391,6 +393,11 @@ export default function About() {
               className="mt-32"
             >
 
+              <TransitionLink
+                href="/about"
+                label="About"
+                className="block w-fit"
+              >
               <motion.div
                 ref={buttonRef}
                 style={{
@@ -449,6 +456,7 @@ export default function About() {
                 </span>
 
               </motion.div>
+              </TransitionLink>
 
             </motion.div>
 

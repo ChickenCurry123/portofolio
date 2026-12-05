@@ -5,37 +5,42 @@
   --foreground: #171717;
 }
 
-/* tailwind theme */
+/* Tailwind theme configuration */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* font utama */
+  /* Font utama */
   --font-sans: var(--font-neue-montreal);
 }
 
+/* Reset Dasar & Kunci Overflow Horizontal */
 html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #1c1d20; /* Warna default (sama dengan Intro) */
+  width: 100%;
+  max-width: 100vw;
+  background-color: #1c1d20; /* Warna default halaman */
   color: var(--foreground);
   font-family: var(--font-neue-montreal), system-ui, sans-serif;
-  overflow-x: hidden; /* FIX: cegah scroll/geser horizontal yang nampilin gap antar section */
+  overflow-x: hidden !important;
+  position: relative;
 }
 
-/* Sembunyikan scrollbar (Chrome, Safari, Opera) */
+/* Sembunyikan scrollbar bawaan browser */
+/* Chrome, Safari, Opera */
 ::-webkit-scrollbar {
   display: none;
 }
 
-/* Sembunyikan scrollbar (IE, Edge, Firefox) */
+/* IE, Edge, Firefox */
 html {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Lenis smooth scroll support */
+/* Integrasi Lenis Smooth Scroll */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -51,4 +56,9 @@ html.lenis body {
 
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+/* Mencegah iframe mengganggu scroll drag */
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
 }

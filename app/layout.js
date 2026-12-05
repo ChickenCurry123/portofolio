@@ -1,5 +1,6 @@
 import "./globals.css";
 import localFont from "next/font/local";
+import { PageTransitionProvider } from "@/components/PageTransition";
 
 const neueMontreal = localFont({
   src: [
@@ -32,8 +33,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={`${neueMontreal.variable} font-sans`}>
-        {children}
-      </body>
+  <PageTransitionProvider>{children}</PageTransitionProvider>
+</body>
     </html>
   );
 }

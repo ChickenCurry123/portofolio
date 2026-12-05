@@ -1,63 +1,129 @@
-  "use client";
 
-  import { motion } from "framer-motion";
-  import { useEffect, useState } from "react";
+"use client";
 
-  export default function WorkIntro({ onFinish }) {
-    const [dimension, setDimension] = useState({ width: 0, height: 0 });
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 
-    useEffect(() => {
-      const resize = () => {
-        setDimension({ width: window.innerWidth, height: window.innerHeight });
-      };
+const easing = [0.76, 0, 0.24, 1];
 
-      resize();
-      window.addEventListener("resize", resize);
+export default function WorkIntro({ onFinish }) {
+  const [dimension, setDimension] = useState({
+    width: 0,
+    height: 0,
+  });
 
-      const timeout = setTimeout(() => {
-        onFinish();
-      }, 1500);
+  const onFinishRef = useRef(onFinish);
 
-      return () => {
-        window.removeEventListener("resize", resize);
-        clearTimeout(timeout);
-      };
-    }, [onFinish]);
+  // Selalu gunakan callback terbaru dari parent
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
 
-    const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${dimension.height} Q${dimension.width / 2} ${dimension.height + 300} 0 ${dimension.height} L0 0`;
-    const targetPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${dimension.height} Q${dimension.width / 2} ${dimension.height} 0 ${dimension.height} L0 0`;
+  // Mengambil ukuran layar dan menjalankan timer intro
+  useEffect(() => {
+    const updateDimension = () => {
+      setDimension({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
+    };
 
-    return (
-      <motion.div
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1C1D20]"
-        exit={{ y: "-100vh" }}
-        transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
-      >
-        {dimension.width > 0 && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, y: -80 }}
-              transition={{ duration: 0.8, ease: [0.33, 1, 0.68, 1] }}
-              className="flex items-center gap-4 z-[110] pointer-events-none"
-            >
-              <div className="w-3 h-3 bg-white rounded-full animate-pulse" />
-              <h1 className="text-white text-5xl font-light tracking-widest uppercase">
-                Work
-              </h1>
-            </motion.div>
+    updateDimension();
 
-            <svg className="absolute top-0 w-full h-[calc(100%+300px)] pointer-events-none">
-              <motion.path
-                initial={{ d: initialPath }}
-                exit={{ d: targetPath }}
-                transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
-                fill="#1C1D20"
-              />
-            </svg>
-          </>
-        )}
-      </motion.div>
-    );
-  }
+    window.addEventListener("resize", updateDimension);
+
+    const timeout = window.setTimeout(() => {
+      onFinishRef.current?.();
+    }, 1500);
+
+    return () => {
+      window.removeEventListener("resize", updateDimension);
+      window.clearTimeout(timeout);
+    };
+  }, []);
+
+  const { width, height } = dimension;
+
+  const initialPath = `
+    M0 0
+    L${width} 0
+    L${width} ${height}
+    Q${width / 2} ${height + 300} 0 ${height}
+    L0 0
+    Z
+  `;
+
+  const exitPath = `
+    M0 0
+    L${width} 0
+    L${width} ${height}
+    Q${width / 2} ${height} 0 ${height}
+    L0 0
+    Z
+  `;
+
+  return (
+    <motion.div
+      initial={{ y: 0 }}
+      exit={{ y: "-100%" }}
+      transition={{
+        duration: 1.2,
+        ease: easing,
+        delay: 0.15,
+      }}
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#1C1D20]"
+      aria-label="Loading Work page"
+      role="status"
+    >
+      {width > 0 && height > 0 && (
+        <>
+          {/* CENTER TITLE */}
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -35 }}
+            transition={{
+              duration: 0.7,
+              ease: [0.33, 1, 0.68, 1],
+            }}
+            className="relative z-[110] flex items-center gap-4"
+          >
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              transition={{
+                duration: 0.5,
+                ease: easing,
+              }}
+              className="h-2.5 w-2.5 rounded-full bg-white"
+            />
+
+            <h1 className="text-4xl font-light uppercase tracking-[0.18em] text-white sm:text-5xl md:text-6xl">
+              Work
+            </h1>
+          </motion.div>
+
+          {/* CURVED SVG TRANSITION */}
+          <svg
+            viewBox={`0 0 ${width} ${height + 300}`}
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            aria-hidden="true"
+          >
+            <motion.path
+              initial={{ d: initialPath }}
+              exit={{ d: exitPath }}
+              transition={{
+                duration: 1.2,
+                ease: easing,
+                delay: 0.15,
+              }}
+              fill="#1C1D20"
+            />
+          </svg>
+        </>
+      )}
+    </motion.div>
+  );
+}

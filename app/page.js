@@ -10,38 +10,49 @@ import RecentWork from "@/components/RecentWork";
 import WorkGallery from "@/components/WorkGallery";
 import Footer from "@/components/Footer";
 import Curve from "@/components/Curve";
+import { usePageTransition } from "@/components/PageTransition";
 
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(true);
+  // Sapaan "Hello" hanya diputar saat situs pertama kali dibuka di beranda.
+  // Kalau datang dari halaman lain lewat transisi, langsung tampil tanpa intro.
+  const { introDone, setIntroDone } = usePageTransition();
+  const [playedIntro] = useState(!introDone);
+  const [isLoading, setIsLoading] = useState(!introDone);
 
   useEffect(() => {
-    document.body.style.overflowY = isLoading ? "hidden" : "auto";
-    if (isLoading) {
-      window.scrollTo(0, 0);
+    if (!isLoading) {
+      document.body.style.overflowY = "auto";
+      return;
     }
+    document.body.style.overflowY = "hidden";
+    window.scrollTo(0, 0);
   }, [isLoading]);
 
   return (
     <main className="relative bg-[#1C1D20]">
-      {/* GlobalScramble dihapus agar tidak ada deteksi kursor untuk efek scramble */}
-
       <AnimatePresence mode="wait">
-        {isLoading && <Intro onFinish={() => setIsLoading(false)} />}
+        {isLoading && (
+          <Intro
+            onFinish={() => {
+              setIsLoading(false);
+              setIntroDone(true);
+            }}
+          />
+        )}
       </AnimatePresence>
 
       <motion.div
-        initial={{ y: "100vh" }}
+        initial={playedIntro ? { y: "100vh" } : false}
         animate={{ y: isLoading ? "100vh" : "0" }}
-        transition={{ 
-          duration: 1.2, 
+        transition={{
+          duration: 1.2,
           ease: [0.76, 0, 0.24, 1],
-          delay: 0.1 
+          delay: 0.1,
         }}
         className="relative z-10 bg-white"
       >
-        {!isLoading && <Curve />}
+        {playedIntro && !isLoading && <Curve />}
 
-        {/* Semua komponen di bawah sekarang akan menampilkan teks statis biasa */}
         <Navbar />
         <Hero isLoading={isLoading} />
         <About />

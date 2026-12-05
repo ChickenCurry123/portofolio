@@ -1,109 +1,302 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useMemo, useState } from "react";
 import Image from "next/image";
-import WorkIntro from "@/components/WorkIntro";
+import Link from "next/link";
+import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
-import Curve from "@/components/Curve";
 import Footer from "@/components/Footer";
+import ProjectModal from "@/components/ProjectModal";
+import { usePageTransition } from "@/components/PageTransition";
+import { projects } from "@/data/projects";
 
-const allProjects = [
-  { title: "Fabric", src: "/w1.png", color: "#E1E1E1", category: "Interaction & Design" },
-  { title: "Atypaly", src: "/w2.png", color: "#D6D6D6", category: "Development" },
-  { title: "Stockholm", src: "/w3.png", color: "#E7E7E7", category: "Brand Identity" },
-  { title: "One Degree", src: "/w4.png", color: "#D4D4D4", category: "Design" },
-  { title: "Powertrain", src: "/w5.png", color: "#212121", category: "Full Stack" },
-  { title: "Bestsmile", src: "/w6.png", color: "#EFEFEF", category: "E-commerce" },
-];
+const easing = [0.76, 0, 0.24, 1];
+
+// Daftar filter dibuat otomatis dari `tags` di data/projects.js
+const filters = ["All", ...Array.from(new Set(projects.flatMap((p) => p.tags)))];
+
+const countFor = (filter) =>
+  filter === "All"
+    ? projects.length
+    : projects.filter((p) => p.tags.includes(filter)).length;
+
+// Prioritas link: `href` (halaman detail di portofolio ini) -> `url` (situs live,
+// dibuka di tab baru) -> kalau dua-duanya kosong, baris tidak bisa diklik.
+function MaybeLink({ project, children, ...props }) {
+  if (project.href) {
+    return (
+      <Link href={project.href} {...props}>
+        {children}
+      </Link>
+    );
+  }
+  if (project.url) {
+    return (
+      <a href={project.url} target="_blank" rel="noopener noreferrer" {...props}>
+        {children}
+      </a>
+    );
+  }
+  return <div {...props}>{children}</div>;
+}
 
 export default function WorkPage() {
-  const [isLoading, setIsLoading] = useState(true);
+  // `covered` true selama layar tertutup panel transisi. Animasi masuk baru jalan setelah panel terbuka.
+  const { covered } = usePageTransition();
+  const ready = !covered;
+  const [filter, setFilter] = useState("All");
+  const [view, setView] = useState("list");
+  const [modal, setModal] = useState({ active: false, index: 0 });
 
-  useEffect(() => {
-    document.body.style.overflowY = isLoading ? "hidden" : "auto";
-    if (isLoading) {
-      window.scrollTo(0, 0);
-    }
-  }, [isLoading]);
+  const visible = useMemo(
+    () =>
+      filter === "All"
+        ? projects
+        : projects.filter((p) => p.tags.includes(filter)),
+    [filter]
+  );
+
+  const resetModal = () => setModal({ active: false, index: 0 });
+
+  const changeFilter = (next) => {
+    setFilter(next);
+    resetModal();
+  };
+
+  const changeView = (next) => {
+    setView(next);
+    resetModal();
+  };
 
   return (
     <main className="relative bg-[#1C1D20]">
-      <AnimatePresence mode="wait">
-        {isLoading && <WorkIntro onFinish={() => setIsLoading(false)} />}
-      </AnimatePresence>
+      <div className="relative z-10 bg-white">
+        <Navbar dark />
 
-      <motion.div
-        initial={{ y: "100vh" }}
-        animate={{ y: isLoading ? "100vh" : "0" }}
-        transition={{ 
-          duration: 1.2, 
-          ease: [0.76, 0, 0.24, 1],
-          delay: 0.1 
-        }}
-        className="relative z-10 bg-[#f1f1f1]"
-      >
-        <Navbar />
-
-        <section className="px-[5vw] pt-[25vh] pb-[10vh]">
-          <div className="max-w-[1400px] mx-auto">
-            <motion.h1 
-              initial={{ y: 80, opacity: 0 }}
-              animate={!isLoading ? { y: 0, opacity: 1 } : {}}
-              transition={{ duration: 0.8, ease: [0.33, 1, 0.68, 1], delay: 1 }}
-              className="text-[10vw] leading-[0.85] font-medium tracking-tighter text-[#1C1D20]"
+        {/* ===== HEADER ===== */}
+        <section className="px-[6vw] pb-12 pt-[22vh] md:pb-16">
+          <div className="mx-auto max-w-[1600px]">
+            {/* Teks ini sementara. Ganti dengan kalimatmu sendiri. */}
+            <motion.h1
+              initial={{ y: 60, opacity: 0 }}
+              animate={ready ? { y: 0, opacity: 1 } : {}}
+              transition={{ duration: 0.8, ease: [0.33, 1, 0.68, 1], delay: 0.2 }}
+              className="max-w-[16ch] text-[clamp(2.5rem,5.6vw,5.5rem)] font-normal leading-[1.02] tracking-[-0.03em] text-[#1C1D20]"
             >
-              Work
+              Design &amp; code, shipped as real products.
             </motion.h1>
+
+            {/* ===== FILTER + VIEW TOGGLE ===== */}
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={ready ? { y: 0, opacity: 1 } : {}}
+              transition={{ duration: 0.8, ease: [0.33, 1, 0.68, 1], delay: 0.35 }}
+              className="mt-10 flex flex-wrap items-center justify-between gap-6 md:mt-14"
+            >
+              <div className="flex flex-wrap gap-3">
+                {filters.map((f) => (
+                  <FilterPill
+                    key={f}
+                    label={f}
+                    count={countFor(f)}
+                    active={filter === f}
+                    onClick={() => changeFilter(f)}
+                  />
+                ))}
+              </div>
+
+              <div className="flex gap-3">
+                <ViewButton
+                  label="Tampilan daftar"
+                  active={view === "list"}
+                  onClick={() => changeView("list")}
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path
+                      d="M2 4h14M2 9h14M2 14h14"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </ViewButton>
+                <ViewButton
+                  label="Tampilan grid"
+                  active={view === "grid"}
+                  onClick={() => changeView("grid")}
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <rect x="2" y="2" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.5" />
+                    <rect x="10.5" y="2" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.5" />
+                    <rect x="2" y="10.5" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.5" />
+                    <rect x="10.5" y="10.5" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+                </ViewButton>
+              </div>
+            </motion.div>
           </div>
         </section>
 
-        <section className="px-[5vw] py-10">
-          <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-20">
-            {allProjects.map((project, index) => (
-              <ProjectCard key={index} project={project} index={index} />
-            ))}
+        {/* ===== PROJECTS ===== */}
+        <section className="px-[6vw] pb-32 md:pb-44">
+          <div className="mx-auto max-w-[1600px]">
+            {view === "list" ? (
+              <div key={`list-${filter}`} onMouseLeave={resetModal}>
+                {/* Kepala tabel */}
+                <div className="hidden grid-cols-[1.6fr_1fr_1.2fr_80px] pb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-400 md:grid">
+                  <span>Client</span>
+                  <span>Location</span>
+                  <span>Services</span>
+                  <span className="text-right">Year</span>
+                </div>
+
+                <div className="border-t border-neutral-200">
+                  {visible.map((project, i) => {
+                    const dimmed = modal.active && modal.index !== i;
+
+                    return (
+                      <motion.div
+                        key={project.slug}
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.1 }}
+                        transition={{ duration: 0.6, delay: i * 0.05, ease: easing }}
+                      >
+                        <MaybeLink
+                          project={project}
+                          onMouseEnter={() => setModal({ active: true, index: i })}
+                          className={`group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 border-b border-neutral-200 py-6 transition-opacity duration-500 md:grid-cols-[1.6fr_1fr_1.2fr_80px] md:py-8 ${
+                            dimmed ? "opacity-30" : "opacity-100"
+                          }`}
+                        >
+                          <h3 className="order-1 text-[8vw] leading-none tracking-[-0.03em] text-[#1C1D20] transition-transform duration-500 ease-out md:order-none md:text-[2.4vw] md:group-hover:translate-x-4">
+                            {project.title}
+                          </h3>
+                          <span className="hidden text-[15px] text-neutral-600 md:block">
+                            {project.location}
+                          </span>
+                          <span className="order-3 col-span-2 text-sm text-neutral-600 md:order-none md:col-span-1 md:text-[15px]">
+                            {project.services}
+                          </span>
+                          <span className="order-2 text-sm text-neutral-600 md:order-none md:text-right md:text-[15px]">
+                            {project.year}
+                          </span>
+                        </MaybeLink>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div
+                key={`grid-${filter}`}
+                className="grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-2 md:gap-y-20"
+              >
+                {visible.map((project, i) => (
+                  <motion.div
+                    key={project.slug}
+                    initial={{ opacity: 0, y: 50 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.7, delay: (i % 2) * 0.1, ease: easing }}
+                  >
+                    <MaybeLink project={project} className="group block">
+                      <div
+                        className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden"
+                        style={{ backgroundColor: project.color }}
+                      >
+                        <div className="relative h-[70%] w-[80%] overflow-hidden shadow-xl transition-transform duration-700 ease-out group-hover:scale-105">
+                          <Image
+                            src={project.image}
+                            alt={project.title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            className="object-cover"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-5 flex items-baseline justify-between gap-4">
+                        <h3 className="text-2xl tracking-tight text-[#1C1D20] md:text-3xl">
+                          {project.title}
+                        </h3>
+                        <span className="text-sm text-neutral-500">
+                          {project.services}
+                        </span>
+                      </div>
+                    </MaybeLink>
+                  </motion.div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
+      </div>
 
-        <Curve />
-      </motion.div>
+      {/* Preview yang mengikuti kursor (hanya tampilan daftar, desktop) */}
+      {view === "list" && (
+        <ProjectModal
+          projects={visible}
+          active={modal.active}
+          index={modal.index}
+        />
+      )}
 
-      <Footer />
+      <Footer curveColor="#ffffff" />
     </main>
   );
 }
 
-function ProjectCard({ project, index }) {
-  return (  
-    <motion.div 
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, delay: index % 2 * 0.1 }}
-      className="group cursor-pointer"
+/* ---------- FILTER PILL ---------- */
+function FilterPill({ label, count, active, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className="group relative overflow-hidden rounded-full border border-neutral-200 px-6 py-3 text-[15px] md:px-7 md:py-4"
     >
-      <div 
-        className="relative aspect-[4/3] w-full overflow-hidden flex items-center justify-center transition-transform duration-500 ease-out"
-        style={{ backgroundColor: project.color }}
+      {/* Latar gelap yang meluncur ke pil aktif */}
+      {active && (
+        <motion.span
+          layoutId="filter-active"
+          transition={{ duration: 0.5, ease: easing }}
+          className="absolute inset-0 rounded-full bg-[#1C1D20]"
+        />
+      )}
+
+      {/* Latar biru yang naik saat di-hover (pil tidak aktif) */}
+      {!active && (
+        <span className="absolute inset-0 translate-y-full rounded-full bg-[#455CE9] transition-transform duration-500 ease-out group-hover:translate-y-0" />
+      )}
+
+      <span
+        className={`relative z-10 transition-colors duration-300 ${
+          active ? "text-white" : "text-[#1C1D20] group-hover:text-white"
+        }`}
       >
-        <div className="relative w-[80%] h-[70%] transition-transform duration-700 group-hover:scale-105">
-          <Image 
-            src={project.src} 
-            alt={project.title} 
-            fill 
-            className="object-cover shadow-2xl"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        </div>
-      </div>
-      <div className="mt-6 flex flex-col gap-2">
-        <h2 className="text-4xl font-medium border-b border-gray-300 pb-4 tracking-tight">{project.title}</h2>
-        <div className="flex justify-between text-sm text-gray-600 uppercase tracking-widest mt-2">
-          <span>{project.category}</span>
-          <span>© 2026</span>
-        </div>
-      </div>
-    </motion.div>
+        {label}
+        <sup className="ml-0.5 text-[10px]">{count}</sup>
+      </span>
+    </button>
+  );
+}
+
+/* ---------- VIEW TOGGLE BUTTON ---------- */
+function ViewButton({ children, label, active, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={active}
+      className={`flex h-12 w-12 items-center justify-center rounded-full border transition-colors duration-300 md:h-14 md:w-14 ${
+        active
+          ? "border-[#1C1D20] bg-[#1C1D20] text-white"
+          : "border-neutral-200 bg-white text-[#1C1D20] hover:border-neutral-400"
+      }`}
+    >
+      {children}
+    </button>
   );
 }

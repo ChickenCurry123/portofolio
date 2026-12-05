@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { TransitionLink as Link } from "./PageTransition";
+import { motion } from "framer-motion";
+import { site } from "@/data/site";
+
+const navLinks = [
+  { title: "Home", href: "/" },
+  { title: "Work", href: "/work" },
+  { title: "About", href: "/about" },
+  { title: "Contact", href: "/contact" },
+];
 
 export default function NavMenu({ setIsActive }) {
   const [windowHeight, setWindowHeight] = useState(0);
@@ -19,13 +28,6 @@ export default function NavMenu({ setIsActive }) {
       document.body.style.overflow = "auto";
     };
   }, []);
-
-  const navLinks = [
-    { title: "Home", href: "/" },
-    { title: "Work", href: "/work" },
-    { title: "About", href: "/about" },
-    { title: "Contact", href: "/contact" },
-  ];
 
   const createPath = (x) => `
     M 100 0
@@ -77,16 +79,28 @@ export default function NavMenu({ setIsActive }) {
             </p>
             <div className="flex flex-col gap-2">
               {navLinks.map((link, i) => (
-                <NavLink key={i} title={link.title} index={i} />
+                <NavLink
+                  key={link.title}
+                  title={link.title}
+                  href={link.href}
+                  index={i}
+                  onClick={() => setIsActive(false)}
+                />
               ))}
             </div>
           </div>
 
           <div className="flex gap-8 text-[11px] uppercase text-gray-400">
-            {["Instagram", "Twitter", "LinkedIn"].map((s) => (
-              <span key={s} className="cursor-pointer border-b border-transparent transition hover:border-white hover:text-white">
-                {s}
-              </span>
+            {site.socials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cursor-pointer border-b border-transparent transition hover:border-white hover:text-white"
+              >
+                {social.label}
+              </a>
             ))}
           </div>
         </div>
@@ -112,37 +126,39 @@ export default function NavMenu({ setIsActive }) {
   );
 }
 
-function NavLink({ title, index }) {
+function NavLink({ title, href, index, onClick }) {
   const [hovered, setHovered] = useState(false);
 
   return (
-    <motion.div
-      className="group relative flex h-[80px] cursor-pointer items-center"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      initial={{ x: 80, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: 80, opacity: 0 }}
-      transition={{
-        delay: 0.1 + index * 0.05,
-        duration: 0.5,
-        ease: [0.76, 0, 0.24, 1],
-      }}
-    >
+    <Link href={href} label={title} onClick={onClick} className="block">
       <motion.div
-        animate={{ scale: hovered ? 1 : 0 }}
-        transition={{ type: "spring", stiffness: 350, damping: 20 }}
-        className="absolute -left-10 h-2.5 w-2.5 rounded-full bg-white"
-      />
-      <motion.div
-        animate={{ x: hovered ? 25 : 0 }}
-        transition={{ type: "spring", stiffness: 150, damping: 15 }}
-        className="text-6xl font-light md:text-7xl"
+        className="group relative flex h-[80px] cursor-pointer items-center"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        initial={{ x: 80, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: 80, opacity: 0 }}
+        transition={{
+          delay: 0.1 + index * 0.05,
+          duration: 0.5,
+          ease: [0.76, 0, 0.24, 1],
+        }}
       >
-        <span className="transition-all duration-500 group-hover:italic">
-          {title}
-        </span>
+        <motion.div
+          animate={{ scale: hovered ? 1 : 0 }}
+          transition={{ type: "spring", stiffness: 350, damping: 20 }}
+          className="absolute -left-10 h-2.5 w-2.5 rounded-full bg-white"
+        />
+        <motion.div
+          animate={{ x: hovered ? 25 : 0 }}
+          transition={{ type: "spring", stiffness: 150, damping: 15 }}
+          className="text-6xl font-light md:text-7xl"
+        >
+          <span className="transition-all duration-500 group-hover:italic">
+            {title}
+          </span>
+        </motion.div>
       </motion.div>
-    </motion.div>
+    </Link>
   );
 }

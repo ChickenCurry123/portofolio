@@ -1,209 +1,147 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Image from "next/image";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { TransitionLink as Link } from "./PageTransition";
+import Magnetic from "./Magnetic";
+import ProjectModal from "./ProjectModal";
+import { projects as allProjects } from "@/data/projects";
 
-const projects = [
-  {
-    title: "Kelas Menulis",
-    category: "Design & Development",
-    src: "project4.png",
-    color: "#EFEFEF",
-  },
-  {
-    title: "Ameera",
-    category: "Design & Development",
-    src: "project3.png",
-    color: "#8C8C8C",
-  },
-  {
-    title: "Prodictor AI",
-    category: "Design & Development",
-    src: "project2.png",
-    color: "#1C1D20",
-  },
-  {
-    title: "Agung Toyota - Riau",
-    category: "Design & Development",
-    src: "project1.png",
-    color: "#706D63",
-  },
+const easing = [0.76, 0, 0.24, 1];
+
+// Project yang tampil di beranda, sesuai urutan di sini.
+// Isi dengan `slug` dari data/projects.js. Mau ganti? Tinggal ubah daftar ini.
+const featuredSlugs = [
+  "duta-semesta",
+  "agung-toyota-riau",
+  "kelas-menulis",
+  "metanoia-journal",
 ];
 
+const featured = featuredSlugs
+  .map((slug) => allProjects.find((project) => project.slug === slug))
+  .filter(Boolean);
+
+// Prioritas link: `href` (halaman detail di portofolio ini) -> `url` (situs live,
+// dibuka di tab baru) -> kalau dua-duanya kosong, baris tidak bisa diklik.
+function ProjectLink({ project, children, ...props }) {
+  if (project.href) {
+    return (
+      <Link href={project.href} {...props}>
+        {children}
+      </Link>
+    );
+  }
+  if (project.url) {
+    return (
+      <a href={project.url} target="_blank" rel="noopener noreferrer" {...props}>
+        {children}
+      </a>
+    );
+  }
+  return <div {...props}>{children}</div>;
+}
+
 export default function RecentWork() {
-  const [modal, setModal] = useState({
-    active: false,
-    index: 0,
-  });
+  const [modal, setModal] = useState({ active: false, index: 0 });
 
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  // Smooth animation untuk pergerakan modal & tombol View
-  const smoothX = useSpring(mouseX, {
-    stiffness: 350,
-    damping: 25,
-    mass: 0.2,
-  });
-
-  const smoothY = useSpring(mouseY, {
-    stiffness: 350,
-    damping: 25,
-    mass: 0.2,
-  });
-
-  const buttonX = useSpring(mouseX, {
-    stiffness: 600,
-    damping: 30,
-    mass: 0.1,
-  });
-
-  const buttonY = useSpring(mouseY, {
-    stiffness: 600,
-    damping: 30,
-    mass: 0.1,
-  });
-
-  useEffect(() => {
-    const moveMouse = (e) => {
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
-    };
-
-    window.addEventListener("mousemove", moveMouse, { passive: true });
-    return () => window.removeEventListener("mousemove", moveMouse);
-  }, [mouseX, mouseY]);
+  const activate = (index) => setModal({ active: true, index });
+  const deactivate = () => setModal((m) => ({ ...m, active: false }));
 
   return (
-    <section className="relative w-full overflow-hidden bg-white px-[5vw] py-40">
-      <div className="mx-auto max-w-7xl">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-14"
-        >
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-gray-500">
-            Recent Work
-          </p>
-        </motion.div>
+    <section
+      id="selected-work"
+      className="relative w-full bg-white px-[6vw] pb-28 pt-20 text-[#1C1D20] md:pb-40 md:pt-28"
+    >
+      <div className="mx-auto max-w-[1600px]">
 
-        <div className="flex flex-col border-t border-neutral-200">
-          {projects.map((project, index) => {
+        {/* LABEL */}
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.8, ease: easing }}
+          className="mb-8 text-[11px] uppercase tracking-[0.25em] text-neutral-500 md:mb-12 md:text-xs"
+        >
+          Recent work
+        </motion.p>
+
+        {/* PROJECT LIST */}
+        <div onMouseLeave={deactivate} className="border-t border-neutral-300">
+          {featured.map((project, index) => {
             const active = modal.active && modal.index === index;
-            const dimmed = modal.active && !active;
+            const dimmed = modal.active && modal.index !== index;
 
             return (
               <motion.div
-                key={project.title}
-                onMouseEnter={() => setModal({ active: true, index })}
-                onMouseLeave={() => setModal({ active: false, index })}
-                initial={{ opacity: 0, y: 45 }}
+                key={project.slug}
+                initial={{ opacity: 0, y: 35 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.15 }}
+                viewport={{ once: true, amount: 0.2 }}
                 transition={{
-                  duration: 0.75,
-                  delay: index * 0.035,
-                  ease: [0.22, 1, 0.36, 1],
+                  duration: 0.7,
+                  delay: index * 0.06,
+                  ease: easing,
                 }}
-                className="group relative flex w-full cursor-none items-center justify-between overflow-hidden border-b border-neutral-200 py-12 md:py-14"
+                className="border-b border-neutral-300"
               >
-                <motion.div
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: active ? 1 : 0 }}
-                  transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-                  className="absolute bottom-0 left-0 right-0 h-[1px] origin-left bg-black"
-                />
-
-                <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 select-none text-[9vw] font-semibold italic leading-none text-black/[0.025] md:text-[6vw]">
-                  0{index + 1}
-                </span>
-
-                <motion.h2
-                  animate={{
-                    x: active ? 18 : 0,
-                    opacity: dimmed ? 0.25 : 1,
-                  }}
-                  transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-                  className="relative z-10 text-[6vw] font-normal leading-none tracking-[-0.04em] md:text-[5vw]"
+                <ProjectLink
+                  project={project}
+                  onMouseEnter={() => activate(index)}
+                  onFocus={() => activate(index)}
+                  onBlur={deactivate}
+                  className="flex flex-col gap-2 py-8 outline-none md:flex-row md:items-center md:justify-between md:gap-6 md:py-12"
                 >
-                  {project.title}
-                </motion.h2>
+                  <motion.h3
+                    animate={{
+                      x: active ? 16 : 0,
+                      opacity: dimmed ? 0.3 : 1,
+                    }}
+                    transition={{ duration: 0.5, ease: easing }}
+                    className="text-[9vw] font-normal leading-none tracking-[-0.04em] md:text-[4.5vw]"
+                  >
+                    {project.title}
+                  </motion.h3>
 
-                <motion.p
-                  animate={{
-                    x: active ? -10 : 0,
-                    opacity: dimmed ? 0.25 : active ? 1 : 0.6,
-                  }}
-                  transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-                  className="relative z-10 hidden text-[13px] font-light tracking-wide text-neutral-500 md:block"
-                >
-                  {project.category}
-                </motion.p>
+                  <motion.span
+                    animate={{
+                      x: active ? -16 : 0,
+                      opacity: dimmed ? 0.3 : 1,
+                    }}
+                    transition={{ duration: 0.5, ease: easing }}
+                    className="text-sm text-neutral-500 md:text-[15px]"
+                  >
+                    {project.services}
+                  </motion.span>
+                </ProjectLink>
               </motion.div>
             );
           })}
         </div>
-      </div>
 
-      {/* Kontainer Modal Luar (Frame Luar Persegi) */}
-<motion.div
-  style={{ left: smoothX, top: smoothY }}
-  initial={{ scale: 0, opacity: 0 }}
-  animate={{
-    scale: modal.active ? 1 : 0,
-    opacity: modal.active ? 1 : 0,
-  }}
-  transition={{
-    duration: 0.4,
-    ease: [0.76, 0, 0.24, 1],
-  }}
-  className="pointer-events-none fixed z-40 hidden h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden shadow-2xl md:flex"
->
-  <motion.div
-    animate={{ y: `${modal.index * -25}%` }}
-    transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
-    className="absolute left-0 top-0 h-[400%] w-full"
-  >
-    {projects.map((project) => (
-      <div
-        key={project.title}
-        className="relative flex h-[25%] w-full items-center justify-center p-12 overflow-hidden"
-        style={{ backgroundColor: project.color }}
-      >
-        {/* Inner Frame Gambar Persegi Panjang dengan Aspect Ratio Lanskap */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden shadow-md">
-          <Image
-            src={`/${project.src}`}
-            alt={project.title}
-            fill
-            sizes="350px"
-            className="object-cover"
-          />
+        {/* MORE WORK */}
+        <div className="mt-14 flex justify-center md:mt-20">
+          <Magnetic strength={0.35}>
+            <Link
+              href="/work"
+              label="Work"
+              className="group relative block overflow-hidden rounded-full border border-neutral-300 px-12 py-6 text-base"
+            >
+              <span className="relative z-10 transition-colors duration-500 group-hover:text-white">
+                More work
+              </span>
+              <span className="absolute inset-0 translate-y-full bg-[#1C1D20] transition-transform duration-500 ease-out group-hover:translate-y-0" />
+            </Link>
+          </Magnetic>
         </div>
       </div>
-    ))}
-  </motion.div>
-</motion.div>
 
-      {/* Tombol View Bulat Biru di Tengah */}
-      <motion.div
-        style={{ left: buttonX, top: buttonY }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{
-          scale: modal.active ? 1 : 0,
-          opacity: modal.active ? 1 : 0,
-        }}
-        transition={{
-          duration: 0.3,
-          ease: [0.76, 0, 0.24, 1],
-        }}
-        className="pointer-events-none fixed z-50 hidden h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#455CE9] text-[14px] font-normal tracking-tight text-white shadow-xl md:flex"
-      >
-        View
-      </motion.div>
+      {/* Preview yang mengikuti kursor + label "View" (desktop saja) */}
+      <ProjectModal
+        projects={featured}
+        active={modal.active}
+        index={modal.index}
+      />
     </section>
   );
 }

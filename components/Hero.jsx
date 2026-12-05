@@ -155,7 +155,7 @@ export default function Hero() {
           }}
         >
           <Image
-            src="/hero1.png"
+            src="/herofix.png"
             alt="Raihan Ramadhan"
             width={640}
             height={10000}

@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useSpring, AnimatePresence, useScroll } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import Link from "next/link";
+import { TransitionLink as Link } from "./PageTransition";
 import NavMenu from "./NavMenu";
 
 const menuItems = [
@@ -12,7 +12,11 @@ const menuItems = [
   { label: "Contact", href: "/contact" }
 ];
 
-export default function Navbar() {
+export default function Navbar({ dark = false }) {
+  // dark = true untuk halaman berlatar terang (teks jadi gelap)
+  const tone = dark ? "text-[#1C1D20]" : "text-white";
+  const dotTone = dark ? "bg-[#1C1D20]" : "bg-white";
+
   const [active, setActive] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -36,16 +40,16 @@ export default function Navbar() {
           >
             {/* LOGO SECTION */}
             <div className="translate-y-3">
-              <Link href="/">
-                <MagneticLogo />
+              <Link href="/" label="Home">
+                <MagneticLogo tone={tone} />
               </Link>
             </div>
 
             {/* NAV LINKS */}
             <div className="flex gap-12 translate-y-5">
               {menuItems.slice(1).map((item) => (
-                <Link key={item.label} href={item.href}>
-                  <MagneticItem label={item.label} active={active} setActive={setActive}>
+                <Link key={item.label} href={item.href} label={item.label}>
+                  <MagneticItem label={item.label} active={active} setActive={setActive} tone={tone} dotTone={dotTone}>
                     {item.label}
                   </MagneticItem>
                 </Link>
@@ -83,7 +87,7 @@ export default function Navbar() {
 }
 
 /* ---------- MAGNETIC LOGO ---------- */
-function MagneticLogo() {
+function MagneticLogo({ tone }) {
   const ref = useRef(null);
   const [hover, setHover] = useState(false);
   const x = useMotionValue(0);
@@ -121,7 +125,7 @@ function MagneticLogo() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.3 }}
-          className="absolute left-0 top-0 text-white text-lg font-medium whitespace-nowrap px-2"
+          className={`absolute left-0 top-0 ${tone} text-lg font-medium whitespace-nowrap px-2`}
         >
           {hover ? "© Raihan Ramadhan" : "© Code By Raihan"}
         </motion.span>
@@ -191,7 +195,7 @@ function BubbleMenu({ isOpen }) {
 }
 
 /* ---------- MAGNETIC ITEM ---------- */
-function MagneticItem({ children, active, setActive, label }) {
+function MagneticItem({ children, active, setActive, label, tone, dotTone }) {
   const ref = useRef(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -217,7 +221,7 @@ function MagneticItem({ children, active, setActive, label }) {
       style={{ x: springX, y: springY }}
       className="relative cursor-pointer px-2"
     >
-      <span className="text-white text-lg font-medium block">
+      <span className={`${tone} text-lg font-medium block`}>
         {children}
       </span>
 
@@ -228,7 +232,7 @@ function MagneticItem({ children, active, setActive, label }) {
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            className="absolute left-1/2 -bottom-4 w-1.5 h-1.5 bg-white rounded-full"
+            className={`absolute left-1/2 -bottom-4 w-1.5 h-1.5 ${dotTone} rounded-full`}
             style={{ translateX: "-50%" }}
           />
         )}
