@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { TransitionLink as Link } from "./PageTransition";
 import { motion } from "framer-motion";
 import { site } from "@/data/site";
+import { useScrollLock } from "./SmoothScroll";
 
 const navLinks = [
   { title: "Home", href: "/" },
@@ -14,6 +15,9 @@ const navLinks = [
 
 export default function NavMenu({ setIsActive }) {
   const [windowHeight, setWindowHeight] = useState(0);
+
+  // Menu ini hanya dirender saat terbuka, jadi scroll terkunci selama menu tampil
+  useScrollLock(true);
 
   useEffect(() => {
     const setHeight = () => setWindowHeight(window.innerHeight);

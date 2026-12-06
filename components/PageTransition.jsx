@@ -17,6 +17,7 @@ import {
   useMotionTemplate,
   useMotionValue,
 } from "framer-motion";
+import { useScrollLock } from "@/components/SmoothScroll";
 
 /**
  * Transisi antar halaman (satu overlay global, dipasang sekali di layout.js).
@@ -76,6 +77,9 @@ export function PageTransitionProvider({ children }) {
   const [showLabel, setShowLabel] = useState(startsCovered);
   const [covered, setCovered] = useState(startsCovered);
   const [busy, setBusy] = useState(startsCovered);
+
+  // Kunci scroll (Lenis) selama layar tertutup panel transisi
+  useScrollLock(busy);
   // Kalau situs pertama kali dibuka di halaman selain beranda, sapaan "Hello" dilewati.
   const [introDone, setIntroDone] = useState(startsCovered);
 
