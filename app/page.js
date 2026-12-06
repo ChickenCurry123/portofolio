@@ -57,7 +57,9 @@ export default function Home() {
         <Hero isLoading={isLoading} />
         <About />
         <RecentWork />
-        <WorkGallery />
+        <div className="hidden md:block">
+          <WorkGallery />
+        </div>
       </motion.div>
 
       <Footer />

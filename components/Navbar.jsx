@@ -36,17 +36,17 @@ export default function Navbar({ dark = false }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -50 }}
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed top-0 left-0 w-full z-50 px-[6vw] py-10 flex justify-between items-center pointer-events-auto"
+            className="fixed top-0 left-0 w-full z-50 px-5 py-6 md:px-[6vw] md:py-10 flex justify-between items-center pointer-events-auto"
           >
             {/* LOGO SECTION */}
-            <div className="translate-y-3">
+            <div className="md:translate-y-3">
               <Link href="/" label="Home">
                 <MagneticLogo tone={tone} />
               </Link>
             </div>
 
             {/* NAV LINKS */}
-            <div className="flex gap-12 translate-y-5">
+            <div className="hidden gap-12 translate-y-5 md:flex">
               {menuItems.slice(1).map((item) => (
                 <Link key={item.label} href={item.href} label={item.label}>
                   <MagneticItem label={item.label} active={active} setActive={setActive} tone={tone} dotTone={dotTone}>
@@ -55,6 +55,17 @@ export default function Navbar({ dark = false }) {
                 </Link>
               ))}
             </div>
+
+            {/* MOBILE: satu tombol "Menu" menggantikan tiga link */}
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              aria-label="Buka menu"
+              className={`flex items-center gap-2 text-base font-medium md:hidden ${tone}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${dotTone}`} />
+              Menu
+            </button>
           </motion.nav>
         )}
       </AnimatePresence>
@@ -152,7 +163,7 @@ function BubbleMenu({ isOpen }) {
 
   return (
     <div
-      className="relative p-10 flex items-center justify-center"
+      className="relative p-4 md:p-10 flex items-center justify-center"
       onMouseMove={handleMouseMove}
       onMouseLeave={() => {
         x.set(0);
@@ -164,7 +175,7 @@ function BubbleMenu({ isOpen }) {
       <motion.div
         ref={ref}
         style={{ x: springX, y: springY }}
-        className="relative w-24 h-24 bg-[#1C1D20] rounded-full flex items-center justify-center overflow-hidden shadow-2xl border border-white/10 cursor-pointer"
+        className="relative w-16 h-16 md:w-24 md:h-24 bg-[#1C1D20] rounded-full flex items-center justify-center overflow-hidden shadow-2xl border border-white/10 cursor-pointer"
       >
         <motion.div
           animate={{ scale: hovered ? 1.1 : 1 }}
@@ -180,12 +191,12 @@ function BubbleMenu({ isOpen }) {
           <div className="relative z-10 flex flex-col gap-[6px]">
             <motion.div
               animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 4 : 0 }}
-              className="w-8 h-[2px] bg-white"
+              className="w-6 md:w-8 h-[2px] bg-white"
             />
 
             <motion.div
               animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -4 : 0 }}
-              className="w-8 h-[2px] bg-white"
+              className="w-6 md:w-8 h-[2px] bg-white"
             />
           </div>
         </motion.div>

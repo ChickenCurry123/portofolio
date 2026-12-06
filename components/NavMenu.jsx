@@ -70,7 +70,7 @@ export default function NavMenu({ setIsActive }) {
           duration: 0.8, 
           ease: [0.76, 0, 0.24, 1] // Easing Dennis Snellenberg (Slow-Fast-Slow)
         }}
-        className="fixed right-0 top-0 z-[100] h-screen w-full max-w-[600px] bg-[#1C1D20] text-white shadow-2xl"
+        className="fixed right-0 top-0 z-[100] h-dvh w-full max-w-[600px] bg-[#1C1D20] text-white shadow-2xl"
       >
         <div className="flex h-full flex-col justify-between p-8 md:p-24">
           <div className="mt-16 flex flex-col gap-10">
@@ -132,7 +132,7 @@ function NavLink({ title, href, index, onClick }) {
   return (
     <Link href={href} label={title} onClick={onClick} className="block">
       <motion.div
-        className="group relative flex h-[80px] cursor-pointer items-center"
+        className="group relative flex h-[64px] cursor-pointer md:h-[80px] items-center"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         initial={{ x: 80, opacity: 0 }}
@@ -152,7 +152,7 @@ function NavLink({ title, href, index, onClick }) {
         <motion.div
           animate={{ x: hovered ? 25 : 0 }}
           transition={{ type: "spring", stiffness: 150, damping: 15 }}
-          className="text-6xl font-light md:text-7xl"
+          className="text-5xl font-light md:text-7xl"
         >
           <span className="transition-all duration-500 group-hover:italic">
             {title}

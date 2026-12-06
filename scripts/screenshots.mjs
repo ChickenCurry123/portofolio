@@ -5,7 +5,8 @@
 //   npx playwright install chromium
 //
 // Jalankan dari root proyek:
-//   node scripts/screenshots.mjs
+//   node scripts/screenshots.mjs                          (semua situs)
+//   node scripts/screenshots.mjs kelas-menulis baliko     (hanya yang disebut, pakai slug)
 //
 // Hasilnya dipakai oleh data/projects.js. Cek tiap gambar setelahnya:
 // kalau ada yang menangkap layar loading atau terpotong aneh, ambil ulang manual
@@ -14,6 +15,9 @@ import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
 const targets = [
+  { slug: "agung-toyota-riau", url: "https://dealertoyota-riau.com", wait: 4000 },
+  { slug: "kelas-menulis", url: "https://kelas-menulis.vercel.app/", wait: 4000 },
+  { slug: "ameera", url: "https://ameera-laboratory-sinergi.vercel.app/", wait: 4000 },
   { slug: "duta-semesta", url: "https://dutasemesta.vercel.app/", wait: 4000 },
   { slug: "baliko", url: "https://baliko-website.vercel.app/", wait: 2500 },
   // DokterKopi punya layar loading 0-100%, jadi tunggu lebih lama.
@@ -23,6 +27,16 @@ const targets = [
   { slug: "metanoia-journal", url: "https://metanoia-journal.vercel.app/", wait: 4000 },
   { slug: "portofolio-fauziah", url: "https://portofolio-fauziah.vercel.app/", wait: 3000 },
 ];
+
+// Kalau ada argumen, hanya ambil situs dengan slug itu.
+const only = process.argv.slice(2);
+const unknown = only.filter((slug) => !targets.some((t) => t.slug === slug));
+if (unknown.length) {
+  console.log("Slug tidak dikenal:", unknown.join(", "));
+  console.log("Yang tersedia:", targets.map((t) => t.slug).join(", "));
+  process.exit(1);
+}
+const queue = only.length ? targets.filter((t) => only.includes(t.slug)) : targets;
 
 const outDir = "public/projects";
 await mkdir(outDir, { recursive: true });
@@ -34,7 +48,7 @@ const context = await browser.newContext({
   deviceScaleFactor: 1,
 });
 
-for (const t of targets) {
+for (const t of queue) {
   const page = await context.newPage();
   try {
     await page.goto(t.url, { waitUntil: "load", timeout: 45000 });

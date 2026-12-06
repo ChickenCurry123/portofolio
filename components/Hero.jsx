@@ -11,6 +11,15 @@ import {
 import { useRef, useEffect } from "react";
 import LocationPill from "@/components/LocationPill";
 
+/*
+  RESPONSIF
+  - Desktop (md ke atas): pil lokasi di kiri, teks "Designer & Developer" di kanan atas.
+  - Mobile: teks pindah ke kiri bawah (dengan panah), pil lokasi diganti ikon globe
+    di kanan bawah, nama berjalan naik di atas keduanya, foto dibuat lebih lebar.
+  Lebar foto di mobile diatur di className <Image>: "w-[125vw]".
+  Makin besar angkanya, wajah makin dekat. Di desktop tetap 640px.
+*/
+
 export default function Hero() {
   const container = useRef(null);
   const slider = useRef(null);
@@ -44,33 +53,16 @@ export default function Hero() {
   // SCROLL LISTENER
   // ==========================================
   useEffect(() => {
-    const unsubscribe = smoothVelocity.onChange((v) => {
-      // ========================================
-      // MARQUEE DIRECTION
-      // ========================================
-      if (v > 0) {
-        direction.current = 1;
-      }
+    const unsubscribe = smoothVelocity.on("change", (v) => {
+      // Arah marquee mengikuti arah scroll
+      if (v > 0) direction.current = 1;
+      if (v < 0) direction.current = -1;
 
-      if (v < 0) {
-        direction.current = -1;
-      }
-
-      // ========================================
-      // PHOTO MOVEMENT
-      // ========================================
-      //
-      // Scroll DOWN  -> foto turun
-      // Scroll UP    -> foto naik
-      //
-      // Angka 0.025 = seberapa sensitif foto
-      //
+      // Scroll turun -> foto turun, scroll naik -> foto naik.
+      // 0.055 = seberapa sensitif foto terhadap kecepatan scroll.
       const movement = v * 0.055;
 
-      targetImageY.current = Math.max(
-        20,
-        Math.min(180, 96 + movement)
-      );
+      targetImageY.current = Math.max(20, Math.min(180, 96 + movement));
     });
 
     return () => {
@@ -82,17 +74,10 @@ export default function Hero() {
   // ANIMATION LOOP
   // ==========================================
   useAnimationFrame(() => {
-    // ========================================
-    // MARQUEE
-    // ========================================
+    // Marquee
     const baseSpeed = 0.008;
-
-    const velocityFactor =
-      Math.abs(smoothVelocity.get()) * 0.00008;
-
-    const moveBy =
-      direction.current *
-      (baseSpeed + velocityFactor);
+    const velocityFactor = Math.abs(smoothVelocity.get()) * 0.00008;
+    const moveBy = direction.current * (baseSpeed + velocityFactor);
 
     x.current += moveBy;
 
@@ -103,19 +88,11 @@ export default function Hero() {
     }
 
     if (slider.current) {
-      slider.current.style.transform =
-        `translateX(${x.current}%)`;
+      slider.current.style.transform = `translateX(${x.current}%)`;
     }
 
-    // ========================================
-    // PHOTO SMOOTHING
-    // ========================================
-    //
-    // Semakin kecil angka ini,
-    // semakin lembut gerakannya.
-    //
-    imageY.current +=
-      (targetImageY.current - imageY.current) * 0.08;
+    // Foto: semakin kecil angka 0.08, semakin lembut gerakannya
+    imageY.current += (targetImageY.current - imageY.current) * 0.08;
 
     if (imageRef.current) {
       imageRef.current.style.transform = `
@@ -128,31 +105,19 @@ export default function Hero() {
   return (
     <section
       ref={container}
-      className="relative h-screen w-full bg-[#9ea3a3] overflow-hidden"
+      className="relative h-svh w-full overflow-hidden bg-[#9ea3a3] md:h-screen"
     >
-
-      {/* ==========================================
-          LOCATION
-      ========================================== */}
-
-      <div className="absolute top-[45%] left-[-65px] z-30">
+      {/* ===== LOKASI (desktop saja) ===== */}
+      <div className="absolute left-[-65px] top-[45%] z-30 hidden md:block">
         <LocationPill />
       </div>
 
-
-      {/* ==========================================
-          FOTO
-      ========================================== */}
-
-      <div className="absolute inset-0 flex justify-center items-end pointer-events-none">
-
+      {/* ===== FOTO ===== */}
+      <div className="pointer-events-none absolute inset-0 flex items-end justify-center">
         <div
           ref={imageRef}
           className="relative will-change-transform"
-          style={{
-            transform:
-              "translate3d(0, 96px, 0) scale(1.08)",
-          }}
+          style={{ transform: "translate3d(0, 96px, 0) scale(1.08)" }}
         >
           <Image
             src="/herofix.png"
@@ -160,124 +125,78 @@ export default function Hero() {
             width={640}
             height={10000}
             priority
-            className="object-contain"
+            className="w-[125vw] max-w-none object-contain md:w-[640px]"
           />
         </div>
-
       </div>
 
-
-      {/* ==========================================
-          RIGHT TEXT
-      ========================================== */}
-
-      <div className="absolute top-[35%] right-[6vw] z-30">
-
+      {/* ===== TEKS "DESIGNER & DEVELOPER" =====
+          Mobile: kiri bawah. Desktop: kanan atas. */}
+      <div className="absolute bottom-8 left-5 z-30 md:bottom-auto md:left-auto md:right-[6vw] md:top-[35%]">
         <motion.div
-          initial={{
-            opacity: 0,
-            x: 20,
-          }}
-          animate={{
-            opacity: 1,
-            x: 0,
-          }}
-          transition={{
-            duration: 0.8,
-            ease: [0.215, 0.61, 0.355, 1],
-          }}
-          className="text-white antialiased flex flex-col gap-8"
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
+          className="flex flex-col gap-4 text-white antialiased md:gap-8"
         >
+          {/* Panah */}
+          <svg
+            className="h-6 w-6 md:h-8 md:w-8"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M7 17L17 7M17 7H7M17 7V17"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
 
-          {/* ARROW */}
-
-          <div className="opacity-100">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <path
-                d="M7 17L17 7M17 7H7M17 7V17"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-
-
-          {/* TITLE */}
-
-          <div className="text-[48px] font-normal leading-[1.05] tracking-[-0.01em]">
-
-            <div className="block space-x-2">
-
-              <span>
-                Designer
-              </span>
-
-              <span>
-                &
-              </span>
-
-              <span>
-                Developer
-              </span>
-
-            </div>
-
-          </div>
-
+          {/* Judul: dua baris di mobile, satu baris di desktop */}
+          <p className="text-[clamp(1.15rem,5vw,1.5rem)] font-normal leading-[1.15] tracking-[-0.01em] md:text-[48px] md:leading-[1.05]">
+            Designer &amp;<br className="md:hidden" /> Developer
+          </p>
         </motion.div>
-
       </div>
 
-
-      {/* ==========================================
-          RUNNING NAME
-      ========================================== */}
-
-      <div className="absolute bottom-[5vh] w-full overflow-hidden z-20">
-
-        <div
-          ref={slider}
-          className="flex w-max will-change-transform"
+      {/* ===== IKON GLOBE (mobile saja) ===== */}
+      <div className="absolute bottom-8 right-5 z-30 text-white md:hidden" aria-hidden="true">
+        <svg
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
         >
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4" ry="9.5" />
+          <path d="M2.5 12h19M4 7h16M4 17h16" />
+        </svg>
+      </div>
 
+      {/* ===== NAMA BERJALAN =====
+          Mobile: naik di atas teks bawah. Desktop: menempel di bawah. */}
+      <div className="absolute bottom-[24svh] z-20 w-full overflow-hidden md:bottom-[5vh]">
+        <div ref={slider} className="flex w-max will-change-transform">
           {[...Array(8)].map((_, i) => (
-
             <span
               key={i}
-              className="
-                text-[15vw]
-                font-light
-                text-white
-                leading-none
-                whitespace-nowrap
-                mr-[4vw]
-              "
+              className="mr-[4vw] whitespace-nowrap text-[28vw] font-light leading-none text-white md:text-[15vw]"
             >
               Raihan Ramadhan —
             </span>
-
           ))}
-
         </div>
-
       </div>
 
-
-      {/* ==========================================
-          SCROLL
-      ========================================== */}
-
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs text-neutral-600">
+      {/* ===== SCROLL (desktop saja) ===== */}
+      <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-xs text-neutral-600 md:block">
         ↓ Scroll
       </div>
-
     </section>
   );
 }
