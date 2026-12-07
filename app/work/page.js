@@ -105,7 +105,7 @@ export default function WorkPage() {
                 ))}
               </div>
 
-              <div className="flex gap-3">
+              <div className="hidden gap-3 md:flex">
                 <ViewButton
                   label="Tampilan daftar"
                   active={view === "list"}
@@ -141,7 +141,20 @@ export default function WorkPage() {
         <section className="px-[6vw] pb-32 md:pb-44">
           <div className="mx-auto max-w-[1600px]">
             {view === "list" ? (
-              <div key={`list-${filter}`} onMouseLeave={resetModal}>
+              <>
+                {/* Mobile: kartu bergambar */}
+                <div className="space-y-12 md:hidden">
+                  {visible.map((project, i) => (
+                    <ProjectCard key={project.slug} project={project} index={i} />
+                  ))}
+                </div>
+
+                {/* Desktop: tabel dengan preview di kursor */}
+              <div
+                key={`list-${filter}`}
+                onMouseLeave={resetModal}
+                className="hidden md:block"
+              >
                 {/* Kepala tabel */}
                 <div className="hidden grid-cols-[1.6fr_1fr_1.2fr_80px] pb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-400 md:grid">
                   <span>Client</span>
@@ -187,45 +200,14 @@ export default function WorkPage() {
                   })}
                 </div>
               </div>
+              </>
             ) : (
               <div
                 key={`grid-${filter}`}
                 className="grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-2 md:gap-y-20"
               >
                 {visible.map((project, i) => (
-                  <motion.div
-                    key={project.slug}
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.7, delay: (i % 2) * 0.1, ease: easing }}
-                  >
-                    <MaybeLink project={project} className="group block">
-                      <div
-                        className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden"
-                        style={{ backgroundColor: project.color }}
-                      >
-                        <div className="relative h-[70%] w-[80%] overflow-hidden shadow-xl transition-transform duration-700 ease-out group-hover:scale-105">
-                          <Image
-                            src={project.image}
-                            alt={project.title}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 50vw"
-                            className="object-cover"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="mt-5 flex items-baseline justify-between gap-4">
-                        <h3 className="text-2xl tracking-tight text-[#1C1D20] md:text-3xl">
-                          {project.title}
-                        </h3>
-                        <span className="text-sm text-neutral-500">
-                          {project.services}
-                        </span>
-                      </div>
-                    </MaybeLink>
-                  </motion.div>
+                  <ProjectCard key={project.slug} project={project} index={i} />
                 ))}
               </div>
             )}
@@ -244,6 +226,44 @@ export default function WorkPage() {
 
       <Footer curveColor="#ffffff" />
     </main>
+  );
+}
+
+/* ---------- KARTU PROJECT (tampilan grid + daftar di mobile) ---------- */
+function ProjectCard({ project, index = 0 }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.7, delay: (index % 2) * 0.1, ease: easing }}
+    >
+      <MaybeLink project={project} className="group block">
+        <div
+          className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden"
+          style={{ backgroundColor: project.color }}
+        >
+          <div className="relative h-[70%] w-[80%] overflow-hidden shadow-xl transition-transform duration-700 ease-out group-hover:scale-105">
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+
+        <h3 className="mt-5 text-[clamp(1.5rem,7vw,2.25rem)] leading-tight tracking-[-0.02em] text-[#1C1D20] md:text-3xl">
+          {project.title}
+        </h3>
+
+        <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-4 text-sm text-neutral-600">
+          <span>{project.services}</span>
+          <span>{project.year}</span>
+        </div>
+      </MaybeLink>
+    </motion.div>
   );
 }
 

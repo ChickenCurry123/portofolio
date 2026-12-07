@@ -8,13 +8,19 @@ export const site = {
   // Email ini sama dengan yang dipakai di Footer.jsx. Ganti kalau mau alamat lain.
   email: "raihanramadhan.contact@gmail.com",
 
-  phone: "+62 895 6030 05825",
+  phone: "+62 895-6030-05825",
   // Format wa.me: kode negara + nomor, tanpa "+", spasi, atau "0" di depan.
   whatsapp: "62895603005825",
 
   location: "Jakarta, Indonesia",
   status: "Available",
-  focus: "Fullstack Development", // dari bagian About di beranda
+  focus: (
+  <>
+    Fullstack Development
+    <br />
+    & DevOps Engineering
+  </>
+), // dari bagian About di beranda
   experience: "2+ years", // dari bagian About di beranda
 
   // Foto. Simpan filenya di folder public/, lalu tulis path-nya di sini.
@@ -31,11 +37,13 @@ export const site = {
   photoPosition: "50% 30%",
 
   // Link tanpa parameter pelacak (utm_*, jplx) supaya bersih.
+  // Urutan: yang profesional dulu.
   socials: [
-    { label: "Instagram", href: "https://www.instagram.com/raihan.adhan" },
     {
       label: "LinkedIn",
       href: "https://www.linkedin.com/in/muhammadraihanramadhan",
     },
+    { label: "GitHub", href: "https://github.com/ChickenCurry123" },
+    { label: "Instagram", href: "https://www.instagram.com/raihan.adhan" },
   ],
 };

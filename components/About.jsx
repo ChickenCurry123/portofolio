@@ -159,8 +159,9 @@ export default function About() {
         bg-white
         text-black
         px-[6vw]
-        pt-60
+        pt-32
         pb-16
+        md:pt-60
         overflow-hidden
       "
     >
@@ -350,7 +351,7 @@ export default function About() {
 
                 {[
                   ["Location", "Jakarta, ID"],
-                  ["Focus", "Fullstack Development"],
+                  ["Focus", "Fullstack Development & DevOps Engineering "],
                   ["Status", "Available"],
                   ["Exp.", "2+ Years"],
                 ].map(([label, value]) => (
@@ -390,7 +391,7 @@ export default function About() {
 
             <motion.div
               style={{ y: yBola }}
-              className="mt-32"
+              className="mt-0 self-end md:mt-32 md:self-auto"
             >
 
               <TransitionLink
@@ -414,8 +415,10 @@ export default function About() {
                 className="
                   relative
                   flex
-                  h-52
-                  w-52
+                  h-32
+                  w-32
+                  md:h-52
+                  md:w-52
                   items-center
                   justify-center
                   rounded-full

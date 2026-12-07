@@ -33,7 +33,7 @@ export const projects = [
     description:
       "Marketplace dealer resmi Agung Toyota Pekanbaru: katalog unit per kategori, pricelist, testimoni, dan tombol WhatsApp langsung ke sales executive.",
     url: "https://dealertoyota-riau.com",
-    image: "/project1.png",
+    image: "/projects/agung-toyota-riau.jpg",
     color: "#706D63",
   },
   {
@@ -46,7 +46,7 @@ export const projects = [
     description:
       "Website kelas menulis buku bersama Andre Rianda: karya terbaru, metodologi, roadmap belajar, dan pendaftaran lewat WhatsApp.",
     url: "https://kelas-menulis.vercel.app/",
-    image: "/project4.png",
+    image: "/projects/kelas-menulis.jpg",
     color: "#EFEFEF",
   },
   {
@@ -136,7 +136,7 @@ export const projects = [
     description:
       "Landing page meet up edukasi skincare gratis dari PT Ameera Laboratori Sinergi, dengan countdown dan formulir pendaftaran.",
     url: "https://ameera-laboratory-sinergi.vercel.app/",
-    image: "/project3.png",
+    image: "/projects/ameera.jpg",
     color: "#8C8C8C",
   },
   {

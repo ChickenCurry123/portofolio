@@ -1,5 +1,6 @@
 import "./globals.css";
 import localFont from "next/font/local";
+import SmoothScroll from "@/components/SmoothScroll";
 import { PageTransitionProvider } from "@/components/PageTransition";
 
 const neueMontreal = localFont({
@@ -9,7 +10,7 @@ const neueMontreal = localFont({
       weight: "400",
       style: "normal",
     },
-    { 
+    {
       path: "./fonts/NeueMontreal-Medium.otf",
       weight: "500",
       style: "normal",
@@ -33,8 +34,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={`${neueMontreal.variable} font-sans`}>
-  <PageTransitionProvider>{children}</PageTransitionProvider>
-</body>
+        {/* SmoothScroll harus di LUAR PageTransitionProvider:
+            pengunci scroll di dalam transisi membutuhkan Lenis di atasnya. */}
+        <SmoothScroll>
+          <PageTransitionProvider>{children}</PageTransitionProvider>
+        </SmoothScroll>
+      </body>
     </html>
   );
 }

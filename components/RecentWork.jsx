@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { TransitionLink as Link } from "./PageTransition";
 import Magnetic from "./Magnetic";
@@ -51,7 +52,7 @@ export default function RecentWork() {
   return (
     <section
       id="selected-work"
-      className="relative w-full bg-white px-[6vw] pb-28 pt-20 text-[#1C1D20] md:pb-40 md:pt-28"
+      className="relative w-full bg-white px-5 pb-20 pt-16 text-[#1C1D20] md:px-[6vw] md:pb-40 md:pt-28"
     >
       <div className="mx-auto max-w-[1600px]">
 
@@ -66,8 +67,9 @@ export default function RecentWork() {
           Recent work
         </motion.p>
 
-        {/* PROJECT LIST */}
-        <div onMouseLeave={deactivate} className="border-t border-neutral-300">
+        {/* DAFTAR PROJECT
+            Mobile: kartu bergambar (tanpa hover). Desktop: baris dengan preview di kursor. */}
+        <div onMouseLeave={deactivate} className="md:border-t md:border-neutral-300">
           {featured.map((project, index) => {
             const active = modal.active && modal.index === index;
             const dimmed = modal.active && modal.index !== index;
@@ -77,42 +79,72 @@ export default function RecentWork() {
                 key={project.slug}
                 initial={{ opacity: 0, y: 35 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   duration: 0.7,
                   delay: index * 0.06,
                   ease: easing,
                 }}
-                className="border-b border-neutral-300"
+                className="mb-12 md:mb-0 md:border-b md:border-neutral-300"
               >
                 <ProjectLink
                   project={project}
                   onMouseEnter={() => activate(index)}
                   onFocus={() => activate(index)}
                   onBlur={deactivate}
-                  className="flex flex-col gap-2 py-8 outline-none md:flex-row md:items-center md:justify-between md:gap-6 md:py-12"
+                  className="block outline-none"
                 >
-                  <motion.h3
-                    animate={{
-                      x: active ? 16 : 0,
-                      opacity: dimmed ? 0.3 : 1,
-                    }}
-                    transition={{ duration: 0.5, ease: easing }}
-                    className="text-[9vw] font-normal leading-none tracking-[-0.04em] md:text-[4.5vw]"
-                  >
-                    {project.title}
-                  </motion.h3>
+                  {/* ----- MOBILE: kartu ----- */}
+                  <div className="md:hidden">
+                    <div
+                      className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden"
+                      style={{ backgroundColor: project.color }}
+                    >
+                      <div className="relative h-[68%] w-[78%] overflow-hidden shadow-lg">
+                        <Image
+                          src={project.image}
+                          alt={project.title}
+                          fill
+                          sizes="80vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    </div>
 
-                  <motion.span
-                    animate={{
-                      x: active ? -16 : 0,
-                      opacity: dimmed ? 0.3 : 1,
-                    }}
-                    transition={{ duration: 0.5, ease: easing }}
-                    className="text-sm text-neutral-500 md:text-[15px]"
-                  >
-                    {project.services}
-                  </motion.span>
+                    <h3 className="mt-5 text-[clamp(1.5rem,7vw,2rem)] leading-tight tracking-[-0.02em]">
+                      {project.title}
+                    </h3>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-neutral-300 pt-4 text-sm text-neutral-600">
+                      <span>{project.services}</span>
+                      <span>{project.year}</span>
+                    </div>
+                  </div>
+
+                  {/* ----- DESKTOP: baris ----- */}
+                  <div className="hidden md:flex md:items-center md:justify-between md:gap-6 md:py-12">
+                    <motion.h3
+                      animate={{
+                        x: active ? 16 : 0,
+                        opacity: dimmed ? 0.3 : 1,
+                      }}
+                      transition={{ duration: 0.5, ease: easing }}
+                      className="text-[4.5vw] font-normal leading-none tracking-[-0.04em]"
+                    >
+                      {project.title}
+                    </motion.h3>
+
+                    <motion.span
+                      animate={{
+                        x: active ? -16 : 0,
+                        opacity: dimmed ? 0.3 : 1,
+                      }}
+                      transition={{ duration: 0.5, ease: easing }}
+                      className="text-[15px] text-neutral-500"
+                    >
+                      {project.services}
+                    </motion.span>
+                  </div>
                 </ProjectLink>
               </motion.div>
             );
@@ -120,12 +152,12 @@ export default function RecentWork() {
         </div>
 
         {/* MORE WORK */}
-        <div className="mt-14 flex justify-center md:mt-20">
+        <div className="mt-4 flex justify-center md:mt-20">
           <Magnetic strength={0.35}>
             <Link
               href="/work"
               label="Work"
-              className="group relative block overflow-hidden rounded-full border border-neutral-300 px-12 py-6 text-base"
+              className="group relative block overflow-hidden rounded-full border border-neutral-300 px-10 py-5 text-base md:px-12 md:py-6"
             >
               <span className="relative z-10 transition-colors duration-500 group-hover:text-white">
                 More work

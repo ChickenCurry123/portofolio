@@ -22,22 +22,22 @@ const rise = [0.33, 1, 0.68, 1];
 const headline = ["I design and build", "websites people enjoy"];
 
 const intro = [
-  "I'm Raihan Ramadhan, a creative developer based in Jakarta. I take websites from first sketch to live product, from landing pages for local businesses to full-stack apps with a database behind them.",
-  "Recent work includes a volunteer platform for an education foundation, a dealer marketplace in Riau, and an asynchronous job crawler built on Node.js.",
+  "I help individuals and brands around the world build a strong online identity, with websites and applications designed to meet their needs.",
+  "Always exploring",
 ];
 
 const services = [
   {
-    title: "Web design",
-    text: "Layouts, typography and motion for landing pages and brand websites that feel considered, not templated.",
+    title: "Design",
+    text: "Layouts, typography and motion for brands that want to feel considered, not templated. Every detail is chosen, never defaulted.",
   },
   {
-    title: "Web development",
-    text: "Fast, responsive sites built with Next.js, React and Astro, with animation that supports the content.",
+    title: "Development",
+    text: "I build fast, reliable web applications, from interface to backend, with clean code that is easy to maintain and scale.",
   },
   {
-    title: "Full-stack apps",
-    text: "Sign-in, dashboards and databases with Supabase and Node.js, for products that do more than look good.",
+    title: "DevOps",
+    text: "I containerize, automate and deploy. CI/CD pipelines, Docker and self-hosted infrastructure keep releases smooth and systems stable.",
   },
 ];
 
@@ -128,8 +128,14 @@ export default function AboutView() {
             </Reveal>
 
             <Reveal className="space-y-6 text-[clamp(1.05rem,1.3vw,1.3rem)] leading-[1.6] md:col-span-3 md:col-start-2">
-              {intro.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+              {intro.map((paragraph, i) => (
+                <p
+                  key={paragraph}
+                  className={i === 1 ? "text-neutral-400" : undefined}
+                >
+                  {paragraph}
+                  {i === 1 && <SearchingDots />}
+                </p>
               ))}
             </Reveal>
 
@@ -217,5 +223,30 @@ function Reveal({ children, delay = 0, className }) {
     >
       {children}
     </motion.div>
+  );
+}
+/* ---------- TITIK "SEARCHING" (. .. ... lalu ulang) ---------- */
+function SearchingDots() {
+  return (
+    <span aria-hidden="true">
+      {[0, 1, 2].map((i) => {
+        const start = 0.12 + i * 0.2; // titik muncul bergantian
+        return (
+          <motion.span
+            key={i}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0, 1, 1, 0] }}
+            transition={{
+              duration: 2,
+              times: [0, start, start + 0.08, 0.9, 1],
+              ease: "linear",
+              repeat: Infinity,
+            }}
+          >
+            .
+          </motion.span>
+        );
+      })}
+    </span>
   );
 }

@@ -11,6 +11,7 @@ import WorkGallery from "@/components/WorkGallery";
 import Footer from "@/components/Footer";
 import Curve from "@/components/Curve";
 import { usePageTransition } from "@/components/PageTransition";
+import { useScrollLock } from "@/components/SmoothScroll";
 
 export default function Home() {
   // Sapaan "Hello" hanya diputar saat situs pertama kali dibuka di beranda.
@@ -18,6 +19,9 @@ export default function Home() {
   const { introDone, setIntroDone } = usePageTransition();
   const [playedIntro] = useState(!introDone);
   const [isLoading, setIsLoading] = useState(!introDone);
+
+  // Scroll terkunci selama sapaan intro berjalan
+  useScrollLock(isLoading);
 
   useEffect(() => {
     if (!isLoading) {
@@ -57,7 +61,9 @@ export default function Home() {
         <Hero isLoading={isLoading} />
         <About />
         <RecentWork />
-        <WorkGallery />
+        <div className="hidden md:block">
+          <WorkGallery />
+        </div>
       </motion.div>
 
       <Footer />
