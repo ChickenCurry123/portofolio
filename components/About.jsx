@@ -351,7 +351,7 @@ export default function About() {
 
                 {[
                   ["Location", "Jakarta, ID"],
-                  ["Focus", "Fullstack Development"],
+                  ["Focus", "Fullstack Development & DevOps Engineering "],
                   ["Status", "Available"],
                   ["Exp.", "2+ Years"],
                 ].map(([label, value]) => (

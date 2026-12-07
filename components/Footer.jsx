@@ -124,7 +124,9 @@ export default function Footer({ curveColor = COLOR_ABOVE }) {
             </Magnetic>
             <Magnetic className="w-full md:w-auto">
               <a
-                href={`tel:+${site.whatsapp}`}
+                href={`https://wa.me/${site.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group relative overflow-hidden px-6 py-4 text-center text-base md:px-10 md:py-6 md:text-lg border border-neutral-700 rounded-full block transition-all duration-500"
               >
                 <span className="relative z-10 group-hover:text-white transition-colors duration-500">

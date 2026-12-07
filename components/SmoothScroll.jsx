@@ -18,7 +18,7 @@ import { cancelFrame, frame, useReducedMotion } from "framer-motion";
   WHEEL_MULTIPLIER = jarak per putaran roda mouse. 1 = bawaan, 0.9 = sedikit lebih pendek,
   jadi gerakannya terasa lebih "tertahan".
 */
-const LERP = 0.065;
+const LERP = 0.095;
 const WHEEL_MULTIPLIER = 0.9;
 
 export default function SmoothScroll({ children }) {

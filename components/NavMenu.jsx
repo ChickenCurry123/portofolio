@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { TransitionLink as Link } from "./PageTransition";
 import { motion } from "framer-motion";
+import Magnetic from "@/components/Magnetic";
 import { site } from "@/data/site";
 import { useScrollLock } from "./SmoothScroll";
 
@@ -76,8 +77,8 @@ export default function NavMenu({ setIsActive }) {
         }}
         className="fixed right-0 top-0 z-[100] h-dvh w-full max-w-[600px] bg-[#1C1D20] text-white shadow-2xl"
       >
-        <div className="flex h-full flex-col justify-between p-8 md:p-24">
-          <div className="mt-16 flex flex-col gap-10">
+        <div className="flex h-full flex-col p-8 pt-24 md:p-24 md:pt-28">
+          <div className="flex flex-col gap-10">
             <p className="border-b border-gray-700 pb-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
               Navigation
             </p>
@@ -94,18 +95,25 @@ export default function NavMenu({ setIsActive }) {
             </div>
           </div>
 
-          <div className="flex gap-8 text-[11px] uppercase text-gray-400">
-            {site.socials.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cursor-pointer border-b border-transparent transition hover:border-white hover:text-white"
-              >
-                {social.label}
-              </a>
-            ))}
+          {/* SOCIALS: tepat di bawah link menu */}
+          <div className="mt-12 md:mt-16">
+            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+              Socials
+            </p>
+            <div className="flex flex-wrap gap-x-8 gap-y-3 text-[13px]">
+              {site.socials.map((social) => (
+                <Magnetic key={social.label} strength={0.3}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative inline-block text-white transition-transform duration-300 ease-out hover:-translate-y-0.5 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:after:scale-x-100"
+                  >
+                    {social.label}
+                  </a>
+                </Magnetic>
+              ))}
+            </div>
           </div>
         </div>
 
