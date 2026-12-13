@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Magnetic from "@/components/Magnetic";
 import { usePageTransition } from "@/components/PageTransition";
+import { useLanguage } from "@/components/LanguageProvider";
 import { site } from "@/data/site";
 
 const easing = [0.76, 0, 0.24, 1];
@@ -14,45 +15,13 @@ const rise = [0.33, 1, 0.68, 1];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Pertanyaan di form. Urutan = nomor 01, 02, dst.
+// Teks label dan placeholder ada di kamus: locales/*.json, bagian "contactForm.fields.<name>".
 const fields = [
-  {
-    name: "name",
-    label: "What should I call you?",
-    placeholder: "Your name",
-    type: "text",
-    required: true,
-    autoComplete: "name",
-  },
-  {
-    name: "email",
-    label: "Where can I reach you?",
-    placeholder: "you@email.com",
-    type: "email",
-    required: true,
-    autoComplete: "email",
-  },
-  {
-    name: "organization",
-    label: "Who are you working with?",
-    placeholder: "Company or organization",
-    type: "text",
-    required: false,
-    autoComplete: "organization",
-  },
-  {
-    name: "services",
-    label: "What do you need help with?",
-    placeholder: "Web design, web development, ...",
-    type: "text",
-    required: false,
-  },
-  {
-    name: "message",
-    label: "Tell me about your project",
-    placeholder: "A few lines about your idea, timeline or budget",
-    type: "textarea",
-    required: true,
-  },
+  { name: "name", type: "text", required: true, autoComplete: "name" },
+  { name: "email", type: "email", required: true, autoComplete: "email" },
+  { name: "organization", type: "text", required: false, autoComplete: "organization" },
+  { name: "services", type: "text", required: false },
+  { name: "message", type: "textarea", required: true },
 ];
 
 const emptyValues = {
@@ -65,23 +34,33 @@ const emptyValues = {
 
 function validate(values) {
   const errors = {};
-  if (!values.name.trim()) errors.name = "Please tell me your name.";
+  if (!values.name.trim()) errors.name = "name";
   if (!values.email.trim()) {
-    errors.email = "I need your email to reply.";
+    errors.email = "emailRequired";
   } else if (!EMAIL_PATTERN.test(values.email.trim())) {
-    errors.email = "That email doesn't look right.";
+    errors.email = "emailInvalid";
   }
-  if (!values.message.trim()) {
-    errors.message = "Write a few lines about your project.";
-  }
+  if (!values.message.trim()) errors.message = "message";
   return errors;
 }
 
-// Pesan yang terisi otomatis di WhatsApp. Pengirim masih bisa mengeditnya sebelum mengirim.
-function buildMessage(v) {
-  const from = v.organization.trim() ? ` from ${v.organization.trim()}` : "";
-  const looking = v.services.trim() ? `Looking for: ${v.services.trim()}\n` : "";
-  return `Hi ${site.firstName}, I'm ${v.name.trim()}${from}.\n\n${looking}Email: ${v.email.trim()}\n\n${v.message.trim()}`;
+// Pesan yang terisi otomatis di WhatsApp (mengikuti bahasa yang dipilih).
+// Pengirim masih bisa mengeditnya sebelum mengirim.
+function buildMessage(v, t) {
+  const name = v.name.trim();
+  const organization = v.organization.trim();
+  const services = v.services.trim();
+
+  const greeting =
+    t("contactForm.whatsapp.greeting", { firstName: site.firstName, name }) +
+    (organization ? t("contactForm.whatsapp.from", { organization }) : "") +
+    ".";
+
+  const details = [];
+  if (services) details.push(t("contactForm.whatsapp.looking", { services }));
+  details.push(t("contactForm.whatsapp.email", { email: v.email.trim() }));
+
+  return `${greeting}\n\n${details.join("\n")}\n\n${v.message.trim()}`;
 }
 
 function formatTime() {
@@ -107,6 +86,7 @@ function LocalTime() {
 }
 
 export default function ContactView() {
+  const { t } = useLanguage();
   const { covered } = usePageTransition();
   const ready = !covered;
 
@@ -128,7 +108,7 @@ export default function ContactView() {
     if (Object.keys(nextErrors).length > 0) return;
 
     const url = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
-      buildMessage(values)
+      buildMessage(values, t)
     )}`;
     window.open(url, "_blank", "noopener,noreferrer");
     setSent(true);
@@ -142,7 +122,7 @@ export default function ContactView() {
         <div className="mx-auto grid max-w-[1500px] gap-x-10 md:grid-cols-12">
           {/* ===== HEADING ===== */}
           <h1 className="text-[clamp(2.75rem,5.8vw,6.5rem)] font-normal leading-[1] tracking-[-0.03em] md:col-span-8 md:col-start-2">
-            {["Tell me about", "your project"].map((line, i) => (
+            {t("contactForm.headline").split("\n").map((line, i) => (
               <span key={line} className="block overflow-hidden py-[0.06em]">
                 <motion.span
                   className="block"
@@ -218,7 +198,7 @@ export default function ContactView() {
                   type="submit"
                   className="group relative flex h-[clamp(7.5rem,12vw,14.5rem)] w-[clamp(7.5rem,12vw,14.5rem)] items-center justify-center overflow-hidden rounded-full bg-[#455CE9] text-[clamp(1rem,1.3vw,1.3rem)] text-white transition-transform duration-500 ease-out hover:scale-105"
                 >
-                  <span className="relative z-10">Send it!</span>
+                  <span className="relative z-10">{t("contactForm.submit")}</span>
                 </button>
               </Magnetic>
             </div>
@@ -228,8 +208,7 @@ export default function ContactView() {
                 role="status"
                 className="absolute left-0 top-full mt-10 max-w-[44ch] text-sm leading-relaxed text-neutral-400"
               >
-                WhatsApp should open in a new tab with your message ready to send.
-                Nothing happened? Email me at{" "}
+                {t("contactForm.sent")}{" "}
                 <a
                   href={`mailto:${site.email}`}
                   className="text-white underline underline-offset-4"
@@ -243,7 +222,7 @@ export default function ContactView() {
 
           {/* ===== DETAIL KONTAK ===== */}
           <aside className="mt-[14vh] space-y-14 pt-8 md:col-span-3 md:col-start-10">
-            <DetailGroup label="Contact details">
+            <DetailGroup label={t("contactForm.contactDetails")}>
               {/* Ukuran font = 5.6% lebar kolom, jadi email selalu muat satu baris.
                   Mau lebih kecil/besar? ubah angka 5.6cqw. */}
               <a
@@ -260,12 +239,14 @@ export default function ContactView() {
               </a>
             </DetailGroup>
 
-            <DetailGroup label="Based in">
-              <p>{site.location}</p>
-              <p>Status: {site.status}</p>
+            <DetailGroup label={t("contactForm.basedIn")}>
+              <p>{t("aboutSection.locationValue")}</p>
+              <p>
+                {t("aboutSection.statusLabel")}: {t("aboutSection.statusValue")}
+              </p>
             </DetailGroup>
 
-            <DetailGroup label="Socials">
+            <DetailGroup label={t("navigation.socials")}>
               {site.socials.map((social) => {
                 const external = social.href.startsWith("http");
                 return (
@@ -288,13 +269,13 @@ export default function ContactView() {
         {/* ===== BAR BAWAH ===== */}
         <div className="mx-auto mt-[22vh] flex max-w-[1500px] flex-col gap-10 pb-6 text-sm md:flex-row md:items-end md:justify-between">
           <div className="flex gap-16">
-            <InfoItem label="Version" value="2026 © Edition" />
-            <InfoItem label="Local time" value={<LocalTime />} />
+            <InfoItem label={t("contactForm.version")} value={t("contactForm.versionValue")} />
+            <InfoItem label={t("contactForm.localTime")} value={<LocalTime />} />
           </div>
 
           <div>
             <p className="mb-3 text-[11px] uppercase tracking-[0.15em] text-neutral-400">
-              Socials
+              {t("navigation.socials")}
             </p>
             <div className="flex gap-8 text-[clamp(1rem,1.2vw,1.2rem)]">
               {site.socials.map((social) => (
@@ -319,14 +300,16 @@ export default function ContactView() {
 
 /* ---------- SATU PERTANYAAN DI FORM ---------- */
 function Field({ index, field, value, error, onChange, ready }) {
+  const { t } = useLanguage();
   const id = `contact-${field.name}`;
+  const placeholder = t(`contactForm.fields.${field.name}.placeholder`);
 
   const shared = {
     id,
     name: field.name,
     value,
     onChange,
-    placeholder: field.required ? `${field.placeholder} *` : field.placeholder,
+    placeholder: field.required ? `${placeholder} *` : placeholder,
     autoComplete: field.autoComplete,
     "aria-invalid": Boolean(error),
     "aria-describedby": error ? `${id}-error` : undefined,
@@ -352,7 +335,7 @@ function Field({ index, field, value, error, onChange, ready }) {
             htmlFor={id}
             className="block text-[clamp(1.25rem,2vw,1.9rem)] leading-tight"
           >
-            {field.label}
+            {t(`contactForm.fields.${field.name}.label`)}
           </label>
 
           <div className="mt-5">
@@ -373,7 +356,7 @@ function Field({ index, field, value, error, onChange, ready }) {
               role="alert"
               className="mt-3 text-sm text-[#ff7a7a]"
             >
-              {error}
+              {t(`contactForm.errors.${error}`)}
             </p>
           )}
         </div>

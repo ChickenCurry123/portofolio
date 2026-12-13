@@ -1,0 +1,138 @@
+{
+  "header": {
+    "copyright": "© Raihan Ramadhan",
+    "brand": "© Code By Raihan"
+  },
+  "navigation": {
+    "title": "Navegación",
+    "menu": "Menú",
+    "home": "Inicio",
+    "work": "Proyectos",
+    "about": "Sobre mí",
+    "contact": "Contacto",
+    "socials": "Redes sociales",
+    "language": "Idioma",
+    "openMenu": "Abrir menú"
+  },
+  "hero": {
+    "locatedIn": "Ubicado\nen\nIndonesia",
+    "role": "Diseñador y desarrollador",
+    "tagline": "Ayudando a las marcas a destacar en la era digital. Juntos estableceremos el nuevo statu quo. Sin rodeos, siempre a la vanguardia.",
+    "bio": "La combinación de mi pasión por el diseño, el código y la interacción me sitúa en un lugar único en el mundo del diseño web."
+  },
+  "quickInfo": {
+    "locationLabel": "Ubicación",
+    "locationValue": "Yakarta, ID",
+    "focusLabel": "Especialidad",
+    "focusValue": "Desarrollo fullstack e ingeniería DevOps",
+    "statusLabel": "Estado",
+    "statusValue": "Disponible",
+    "expLabel": "Exp.",
+    "expValue": "2+ años"
+  },
+  "sections": {
+    "aboutMe": "Sobre mí",
+    "recentWork": "Proyectos recientes",
+    "designAndDev": "Diseño y desarrollo",
+    "moreWork": "Más proyectos",
+    "letsWorkTogether": "Trabajemos\njuntos"
+  },
+  "footer": {
+    "edition": "© EDICIÓN 2026"
+  },
+  "portfolio": {
+    "tagline": "Diseño y código convertidos en productos reales.",
+    "filters": {
+      "all": "Todos",
+      "design": "Diseño",
+      "development": "Desarrollo"
+    },
+    "tableHeaders": {
+      "client": "Cliente",
+      "location": "Ubicación",
+      "services": "Servicios",
+      "year": "Año"
+    },
+    "listView": "Vista de lista",
+    "gridView": "Vista de cuadrícula",
+    "view": "Ver",
+    "previewAlt": "Vista previa de {title}"
+  },
+  "aboutSection": {
+    "headline": "Diseño y desarrollo\nsitios web que da gusto usar",
+    "description": "Ayudo a personas y marcas de todo el mundo a construir una identidad sólida en línea, con sitios web y aplicaciones diseñados a la medida de sus necesidades.",
+    "exploring": "Siempre explorando",
+    "getInTouch": "Ponte en contacto",
+    "whatIDo": "Lo que hago",
+    "locationLabel": "Ubicación",
+    "locationValue": "Yakarta, Indonesia",
+    "focusLabel": "Especialidad",
+    "focusValue": "Desarrollo fullstack\ne ingeniería DevOps",
+    "statusLabel": "Estado",
+    "statusValue": "Disponible",
+    "experienceLabel": "Experiencia",
+    "experienceValue": "2+ años",
+    "services": {
+      "design": {
+        "title": "Diseño",
+        "description": "Maquetación, tipografía y movimiento para marcas que buscan intención, no plantillas. Cada detalle se elige con criterio; nada queda por defecto."
+      },
+      "development": {
+        "title": "Desarrollo",
+        "description": "Construyo aplicaciones web rápidas y confiables, desde la interfaz hasta el backend, con código limpio, fácil de mantener y escalar."
+      },
+      "devops": {
+        "title": "DevOps",
+        "description": "Contenerizo, automatizo y despliego. Flujos de CI/CD, Docker e infraestructura autoalojada para garantizar entregas fluidas y sistemas estables."
+      }
+    }
+  },
+  "contactForm": {
+    "headline": "Cuéntame sobre\ntu proyecto",
+    "fields": {
+      "name": {
+        "label": "¿Cómo te llamas?",
+        "placeholder": "Tu nombre"
+      },
+      "email": {
+        "label": "¿Dónde puedo contactarte?",
+        "placeholder": "tu@correo.com"
+      },
+      "organization": {
+        "label": "¿Con quién trabajas?",
+        "placeholder": "Empresa u organización"
+      },
+      "services": {
+        "label": "¿En qué necesitas ayuda?",
+        "placeholder": "Diseño web, desarrollo web, …"
+      },
+      "message": {
+        "label": "Cuéntame sobre tu proyecto",
+        "placeholder": "Unas breves líneas sobre tu idea, plazo o presupuesto"
+      }
+    },
+    "errors": {
+      "name": "Dime cómo te llamas.",
+      "emailRequired": "Necesito tu correo para poder responderte.",
+      "emailInvalid": "Ese correo no parece válido.",
+      "message": "Escribe unas líneas sobre tu proyecto."
+    },
+    "submit": "¡Enviar!",
+    "sent": "WhatsApp debería abrirse en una pestaña nueva con tu mensaje listo para enviar. ¿No pasó nada? Escríbeme a",
+    "localTime": "Hora local",
+    "version": "Versión",
+    "contactDetails": "Datos de contacto",
+    "basedIn": "Ubicado en",
+    "versionValue": "2026 © Edición",
+    "whatsapp": {
+      "greeting": "Hola {firstName}, soy {name}",
+      "from": " de {organization}",
+      "looking": "Busco: {services}",
+      "email": "Correo: {email}"
+    }
+  },
+  "projectServices": {
+    "Design & Development": "Diseño y desarrollo",
+    "Development": "Desarrollo"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "header": {
+    "copyright": "© Raihan Ramadhan",
+    "brand": "© Code By Raihan"
+  },
+  "navigation": {
+    "title": "Navigation",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "home": "Home",
+    "work": "Work",
+    "about": "About",
+    "contact": "Contact",
+    "socials": "Socials",
+    "language": "Language"
+  },
+  "hero": {
+    "locatedIn": "Located\nin\nIndonesia",
+    "role": "Designer & Developer",
+    "tagline": "Helping brands to stand out in the digital age. Together we will set the new status quo. No nonsense, always on the cutting edge.",
+    "bio": "The combination of my passion for design, code & interaction positions me in a unique place in the web design world."
+  },
+  "quickInfo": {
+    "locationLabel": "Location",
+    "locationValue": "Jakarta, ID",
+    "focusLabel": "Focus",
+    "focusValue": "Fullstack Development & DevOps Engineering",
+    "statusLabel": "Status",
+    "statusValue": "Available",
+    "expLabel": "Exp.",
+    "expValue": "2+ Years"
+  },
+  "sections": {
+    "aboutMe": "About me",
+    "recentWork": "Recent work",
+    "designAndDev": "Design & Development",
+    "moreWork": "More work",
+    "letsWorkTogether": "Let's work\ntogether"
+  },
+  "footer": {
+    "edition": "© 2026 EDITION"
+  },
+  "portfolio": {
+    "tagline": "Design & code, shipped as real products.",
+    "filters": {
+      "all": "All",
+      "design": "Design",
+      "development": "Development"
+    },
+    "tableHeaders": {
+      "client": "Client",
+      "location": "Location",
+      "services": "Services",
+      "year": "Year"
+    },
+    "listView": "List view",
+    "gridView": "Grid view",
+    "view": "View",
+    "previewAlt": "Preview of {title}"
+  },
+  "aboutSection": {
+    "headline": "I design and build\nwebsites people enjoy",
+    "description": "I help individuals and brands around the world build a strong online identity, with websites and applications designed to meet their needs.",
+    "exploring": "Always exploring",
+    "getInTouch": "Get in touch",
+    "whatIDo": "What I do",
+    "locationLabel": "Location",
+    "locationValue": "Jakarta, Indonesia",
+    "focusLabel": "Focus",
+    "focusValue": "Fullstack Development\n& DevOps Engineering",
+    "statusLabel": "Status",
+    "statusValue": "Available",
+    "experienceLabel": "Experience",
+    "experienceValue": "2+ years",
+    "services": {
+      "design": {
+        "title": "Design",
+        "description": "Layouts, typography and motion for brands that want to feel considered, not templated. Every detail is chosen, never defaulted."
+      },
+      "development": {
+        "title": "Development",
+        "description": "I build fast, reliable web applications, from interface to backend, with clean code that is easy to maintain and scale."
+      },
+      "devops": {
+        "title": "DevOps",
+        "description": "I containerize, automate and deploy. CI/CD pipelines, Docker and self-hosted infrastructure keep releases smooth and systems stable."
+      }
+    }
+  },
+  "contactForm": {
+    "headline": "Tell me about\nyour project",
+    "fields": {
+      "name": {
+        "label": "What should I call you?",
+        "placeholder": "Your name"
+      },
+      "email": {
+        "label": "Where can I reach you?",
+        "placeholder": "you@email.com"
+      },
+      "organization": {
+        "label": "Who are you working with?",
+        "placeholder": "Company or organization"
+      },
+      "services": {
+        "label": "What do you need help with?",
+        "placeholder": "Web design, web development, ..."
+      },
+      "message": {
+        "label": "Tell me about your project",
+        "placeholder": "A few lines about your idea, timeline or budget"
+      }
+    },
+    "errors": {
+      "name": "Please tell me your name.",
+      "emailRequired": "I need your email to reply.",
+      "emailInvalid": "That email doesn't look right.",
+      "message": "Write a few lines about your project."
+    },
+    "submit": "Send it!",
+    "sent": "WhatsApp should open in a new tab with your message ready to send. Nothing happened? Email me at",
+    "localTime": "Local time",
+    "version": "Version",
+    "versionValue": "2026 © Edition",
+    "contactDetails": "Contact details",
+    "basedIn": "Based in",
+    "whatsapp": {
+      "greeting": "Hi {firstName}, I'm {name}",
+      "from": " from {organization}",
+      "looking": "Looking for: {services}",
+      "email": "Email: {email}"
+    }
+  },
+  "projectServices": {
+    "Design & Development": "Design & Development",
+    "Development": "Development"
+  }
+}

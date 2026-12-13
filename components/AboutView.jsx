@@ -8,49 +8,36 @@ import Footer from "@/components/Footer";
 import Magnetic from "@/components/Magnetic";
 import { TransitionLink, usePageTransition } from "@/components/PageTransition";
 import { site } from "@/data/site";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const easing = [0.76, 0, 0.24, 1];
 const rise = [0.33, 1, 0.68, 1];
 
-// ==========================================================
-// ISI HALAMAN. Semua teks di bawah ini DRAF, edit sesukamu.
-// Draf ini kutulis dari fakta yang ada di portofolio dan situs
-// project-mu (Jakarta, Fullstack, project yayasan / dealer / crawler),
-// bukan dari cerita pribadi. Tambahkan yang khas tentang dirimu.
-// ==========================================================
-
-const headline = ["I design and build", "websites people enjoy"];
-
-const intro = [
-  "I help individuals and brands around the world build a strong online identity, with websites and applications designed to meet their needs.",
-  "Always exploring",
-];
-
-const services = [
-  {
-    title: "Design",
-    text: "Layouts, typography and motion for brands that want to feel considered, not templated. Every detail is chosen, never defaulted.",
-  },
-  {
-    title: "Development",
-    text: "I build fast, reliable web applications, from interface to backend, with clean code that is easy to maintain and scale.",
-  },
-  {
-    title: "DevOps",
-    text: "I containerize, automate and deploy. CI/CD pipelines, Docker and self-hosted infrastructure keep releases smooth and systems stable.",
-  },
-];
-
-const facts = [
-  ["Location", site.location],
-  ["Focus", site.focus],
-  ["Status", site.status],
-  ["Experience", site.experience],
-];
+// Semua teks halaman ini ada di kamus bahasa: locales/*.json, bagian "aboutSection".
+// Mau mengubah kalimatnya? Ubah di en.json dan es.json, bukan di sini.
+const SERVICE_KEYS = ["design", "development", "devops"];
 
 export default function AboutView() {
   const { covered } = usePageTransition();
   const ready = !covered;
+  const { t } = useLanguage();
+
+  // "I design and build\nwebsites people enjoy" -> dua baris bertopeng
+  const headline = t("aboutSection.headline").split("\n");
+
+  const intro = [t("aboutSection.description"), t("aboutSection.exploring")];
+
+  const services = SERVICE_KEYS.map((key) => ({
+    title: t(`aboutSection.services.${key}.title`),
+    text: t(`aboutSection.services.${key}.description`),
+  }));
+
+  const facts = [
+    [t("aboutSection.locationLabel"), t("aboutSection.locationValue")],
+    [t("aboutSection.focusLabel"), t("aboutSection.focusValue")],
+    [t("aboutSection.statusLabel"), t("aboutSection.statusValue")],
+    [t("aboutSection.experienceLabel"), t("aboutSection.experienceValue")],
+  ];
 
   // Parallax halus pada foto
   const photoRef = useRef(null);
@@ -93,12 +80,10 @@ export default function AboutView() {
                 <Magnetic strength={0.3}>
                   <TransitionLink
                     href="/contact"
-                    label="Contact"
-                    className="flex h-[clamp(6.5rem,9vw,11rem)] w-[clamp(6.5rem,9vw,11rem)] items-center justify-center rounded-full bg-[#455CE9] text-center text-[clamp(0.95rem,1.2vw,1.2rem)] leading-tight text-white transition-transform duration-500 ease-out hover:scale-105"
+                    label={t("navigation.contact")}
+                    className="flex h-[clamp(6.5rem,9vw,11rem)] w-[clamp(6.5rem,9vw,11rem)] items-center justify-center rounded-full bg-[#455CE9] px-3 text-center text-[clamp(0.95rem,1.2vw,1.2rem)] leading-tight text-white transition-transform duration-500 ease-out hover:scale-105"
                   >
-                    Get in
-                    <br />
-                    touch
+                    {t("aboutSection.getInTouch")}
                   </TransitionLink>
                 </Magnetic>
               </div>
@@ -170,7 +155,7 @@ export default function AboutView() {
                 <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-neutral-400">
                   {label}
                 </p>
-                <p className="text-[clamp(1rem,1.3vw,1.3rem)]">{value}</p>
+                <p className="whitespace-pre-line text-[clamp(1rem,1.3vw,1.3rem)]">{value}</p>
               </Reveal>
             ))}
           </div>
@@ -181,7 +166,7 @@ export default function AboutView() {
           <div className="mx-auto max-w-[1500px]">
             <Reveal>
               <p className="mb-8 text-[11px] uppercase tracking-[0.25em] text-neutral-500 md:mb-12 md:text-xs">
-                What I do
+                {t("aboutSection.whatIDo")}
               </p>
             </Reveal>
 
@@ -225,6 +210,7 @@ function Reveal({ children, delay = 0, className }) {
     </motion.div>
   );
 }
+
 /* ---------- TITIK "SEARCHING" (. .. ... lalu ulang) ---------- */
 function SearchingDots() {
   return (

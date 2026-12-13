@@ -3,19 +3,22 @@
 import React, { useEffect, useState } from "react";
 import { TransitionLink as Link } from "./PageTransition";
 import { motion } from "framer-motion";
-import Magnetic from "@/components/Magnetic";
 import { site } from "@/data/site";
 import { useScrollLock } from "./SmoothScroll";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useLanguage } from "./LanguageProvider";
 
+// `key` = nama di kamus bahasa (locales/*.json, bagian "navigation")
 const navLinks = [
-  { title: "Home", href: "/" },
-  { title: "Work", href: "/work" },
-  { title: "About", href: "/about" },
-  { title: "Contact", href: "/contact" },
+  { key: "home", href: "/" },
+  { key: "work", href: "/work" },
+  { key: "about", href: "/about" },
+  { key: "contact", href: "/contact" },
 ];
 
 export default function NavMenu({ setIsActive }) {
   const [windowHeight, setWindowHeight] = useState(0);
+  const { t } = useLanguage();
 
   // Menu ini hanya dirender saat terbuka, jadi scroll terkunci selama menu tampil
   useScrollLock(true);
@@ -77,16 +80,16 @@ export default function NavMenu({ setIsActive }) {
         }}
         className="fixed right-0 top-0 z-[100] h-dvh w-full max-w-[600px] bg-[#1C1D20] text-white shadow-2xl"
       >
-        <div className="flex h-full flex-col p-8 pt-24 md:p-24 md:pt-28">
-          <div className="flex flex-col gap-10">
+        <div className="flex h-full flex-col justify-between p-8 md:p-24">
+          <div className="mt-16 flex flex-col gap-10">
             <p className="border-b border-gray-700 pb-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
-              Navigation
+              {t("navigation.title")}
             </p>
             <div className="flex flex-col gap-2">
               {navLinks.map((link, i) => (
                 <NavLink
-                  key={link.title}
-                  title={link.title}
+                  key={link.key}
+                  title={t(`navigation.${link.key}`)}
                   href={link.href}
                   index={i}
                   onClick={() => setIsActive(false)}
@@ -95,25 +98,23 @@ export default function NavMenu({ setIsActive }) {
             </div>
           </div>
 
-          {/* SOCIALS: tepat di bawah link menu */}
-          <div className="mt-12 md:mt-16">
-            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
-              Socials
-            </p>
-            <div className="flex flex-wrap gap-x-8 gap-y-3 text-[13px]">
-              {site.socials.map((social) => (
-                <Magnetic key={social.label} strength={0.3}>
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="relative inline-block text-white transition-transform duration-300 ease-out hover:-translate-y-0.5 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:after:scale-x-100"
-                  >
-                    {social.label}
-                  </a>
-                </Magnetic>
-              ))}
-            </div>
+          {/* Bawah: socials di kiri, tombol bahasa di kanan. Sengaja jauh dari tombol X
+              di pojok kanan atas, yang area kliknya lebih besar dari lingkaran yang terlihat. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
+          <div className="flex gap-5 text-[11px] uppercase text-gray-400 md:gap-8">
+            {site.socials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cursor-pointer border-b border-transparent transition hover:border-white hover:text-white"
+              >
+                {social.label}
+              </a>
+            ))}
+          </div>
+          <LanguageSwitcher tone="text-gray-400" dotTone="bg-white" />
           </div>
         </div>
 

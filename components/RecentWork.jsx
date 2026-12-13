@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { TransitionLink as Link } from "./PageTransition";
 import Magnetic from "./Magnetic";
+import { useLanguage } from "./LanguageProvider";
 import ProjectModal from "./ProjectModal";
 import { projects as allProjects } from "@/data/projects";
 
@@ -44,6 +45,7 @@ function ProjectLink({ project, children, ...props }) {
 }
 
 export default function RecentWork() {
+  const { t, tOr } = useLanguage();
   const [modal, setModal] = useState({ active: false, index: 0 });
 
   const activate = (index) => setModal({ active: true, index });
@@ -64,7 +66,7 @@ export default function RecentWork() {
           transition={{ duration: 0.8, ease: easing }}
           className="mb-8 text-[11px] uppercase tracking-[0.25em] text-neutral-500 md:mb-12 md:text-xs"
         >
-          Recent work
+          {t("sections.recentWork")}
         </motion.p>
 
         {/* DAFTAR PROJECT
@@ -116,7 +118,7 @@ export default function RecentWork() {
                     </h3>
 
                     <div className="mt-4 flex items-center justify-between border-t border-neutral-300 pt-4 text-sm text-neutral-600">
-                      <span>{project.services}</span>
+                      <span>{tOr(`projectServices.${project.services}`, project.services)}</span>
                       <span>{project.year}</span>
                     </div>
                   </div>
@@ -142,7 +144,7 @@ export default function RecentWork() {
                       transition={{ duration: 0.5, ease: easing }}
                       className="text-[15px] text-neutral-500"
                     >
-                      {project.services}
+                      {tOr(`projectServices.${project.services}`, project.services)}
                     </motion.span>
                   </div>
                 </ProjectLink>
@@ -156,11 +158,11 @@ export default function RecentWork() {
           <Magnetic strength={0.35}>
             <Link
               href="/work"
-              label="Work"
+              label={t("navigation.work")}
               className="group relative block overflow-hidden rounded-full border border-neutral-300 px-10 py-5 text-base md:px-12 md:py-6"
             >
               <span className="relative z-10 transition-colors duration-500 group-hover:text-white">
-                More work
+                {t("sections.moreWork")}
               </span>
               <span className="absolute inset-0 translate-y-full bg-[#1C1D20] transition-transform duration-500 ease-out group-hover:translate-y-0" />
             </Link>

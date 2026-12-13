@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProjectModal from "@/components/ProjectModal";
 import { usePageTransition } from "@/components/PageTransition";
+import { useLanguage } from "@/components/LanguageProvider";
 import { projects } from "@/data/projects";
 
 const easing = [0.76, 0, 0.24, 1];
@@ -44,6 +45,7 @@ export default function WorkPage() {
   // `covered` true selama layar tertutup panel transisi. Animasi masuk baru jalan setelah panel terbuka.
   const { covered } = usePageTransition();
   const ready = !covered;
+  const { t, tOr } = useLanguage();
   const [filter, setFilter] = useState("All");
   const [view, setView] = useState("list");
   const [modal, setModal] = useState({ active: false, index: 0 });
@@ -83,7 +85,7 @@ export default function WorkPage() {
               transition={{ duration: 0.8, ease: [0.33, 1, 0.68, 1], delay: 0.2 }}
               className="max-w-[16ch] text-[clamp(2.5rem,5.6vw,5.5rem)] font-normal leading-[1.02] tracking-[-0.03em] text-[#1C1D20]"
             >
-              Design &amp; code, shipped as real products.
+              {t("portfolio.tagline")}
             </motion.h1>
 
             {/* ===== FILTER + VIEW TOGGLE ===== */}
@@ -97,7 +99,11 @@ export default function WorkPage() {
                 {filters.map((f) => (
                   <FilterPill
                     key={f}
-                    label={f}
+                    label={
+                      f === "All"
+                        ? t("portfolio.filters.all")
+                        : tOr(`portfolio.filters.${f.toLowerCase()}`, f)
+                    }
                     count={countFor(f)}
                     active={filter === f}
                     onClick={() => changeFilter(f)}
@@ -107,7 +113,7 @@ export default function WorkPage() {
 
               <div className="hidden gap-3 md:flex">
                 <ViewButton
-                  label="Tampilan daftar"
+                  label={t("portfolio.listView")}
                   active={view === "list"}
                   onClick={() => changeView("list")}
                 >
@@ -121,7 +127,7 @@ export default function WorkPage() {
                   </svg>
                 </ViewButton>
                 <ViewButton
-                  label="Tampilan grid"
+                  label={t("portfolio.gridView")}
                   active={view === "grid"}
                   onClick={() => changeView("grid")}
                 >
@@ -157,10 +163,10 @@ export default function WorkPage() {
               >
                 {/* Kepala tabel */}
                 <div className="hidden grid-cols-[1.6fr_1fr_1.2fr_80px] pb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-400 md:grid">
-                  <span>Client</span>
-                  <span>Location</span>
-                  <span>Services</span>
-                  <span className="text-right">Year</span>
+                  <span>{t("portfolio.tableHeaders.client")}</span>
+                  <span>{t("portfolio.tableHeaders.location")}</span>
+                  <span>{t("portfolio.tableHeaders.services")}</span>
+                  <span className="text-right">{t("portfolio.tableHeaders.year")}</span>
                 </div>
 
                 <div className="border-t border-neutral-200">
@@ -189,7 +195,7 @@ export default function WorkPage() {
                             {project.location}
                           </span>
                           <span className="order-3 col-span-2 text-sm text-neutral-600 md:order-none md:col-span-1 md:text-[15px]">
-                            {project.services}
+                            {tOr(`projectServices.${project.services}`, project.services)}
                           </span>
                           <span className="order-2 text-sm text-neutral-600 md:order-none md:text-right md:text-[15px]">
                             {project.year}
@@ -231,6 +237,7 @@ export default function WorkPage() {
 
 /* ---------- KARTU PROJECT (tampilan grid + daftar di mobile) ---------- */
 function ProjectCard({ project, index = 0 }) {
+  const { tOr } = useLanguage();
   return (
     <motion.div
       initial={{ opacity: 0, y: 50 }}
@@ -259,7 +266,7 @@ function ProjectCard({ project, index = 0 }) {
         </h3>
 
         <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-4 text-sm text-neutral-600">
-          <span>{project.services}</span>
+          <span>{tOr(`projectServices.${project.services}`, project.services)}</span>
           <span>{project.year}</span>
         </div>
       </MaybeLink>
