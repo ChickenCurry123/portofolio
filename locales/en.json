@@ -134,5 +134,111 @@
   "projectServices": {
     "Design & Development": "Design & Development",
     "Development": "Development"
+  },
+  "projectDetail": {
+    "label": "Project",
+    "close": "Close",
+    "overview": "Overview",
+    "highlights": "Highlights",
+    "developer": "Developer",
+    "designer": "Designer",
+    "services": "Services",
+    "year": "Year",
+    "location": "Location",
+    "visit": "Visit live site!",
+    "dialogLabel": "Project details: {title}",
+    "unavailableShort": "Live site unavailable"
+  },
+  "projects": {
+    "duta-semesta": {
+      "overview": "Duta Semesta is an education foundation that invites volunteers to teach children through community reading corners in East Jakarta. I built the website that turns that mission into action: people can learn about the programs and register as volunteers, and teachers get their own place to sign in.",
+      "highlights": [
+        "Volunteer registration form so new volunteers can sign up in a few steps",
+        "Sign-in and profile pages for teachers",
+        "An admin area to manage the data behind the site",
+        "An AI chat assistant that answers visitors' questions about the foundation"
+      ]
+    },
+    "agung-toyota-riau": {
+      "overview": "A marketplace website for the official Toyota dealer Agung Toyota in Pekanbaru. Visitors can browse the vehicle lineup, check prices and contact a sales executive without leaving the page.",
+      "highlights": [
+        "Vehicle catalog organized by category",
+        "Price list for every model",
+        "Customer testimonials",
+        "WhatsApp button that connects directly to a sales executive"
+      ]
+    },
+    "kelas-menulis": {
+      "overview": "A website for a book-writing course led by Andre Rianda. It presents the course's method, the learning roadmap and the latest works, and lets people enroll through WhatsApp.",
+      "highlights": [
+        "Clear explanation of the teaching method",
+        "Step-by-step learning roadmap",
+        "Showcase of the latest works",
+        "Enrollment through a direct WhatsApp link"
+      ]
+    },
+    "baliko": {
+      "overview": "A website for Baliko, a Bekasi-based brand of herbal drinks, herbal teas, natural sweeteners and healthy snacks made from local ingredients.",
+      "highlights": [
+        "Product showcase for herbal drinks, teas, natural sweeteners and snacks",
+        "Copy that tells the story of local, healthy ingredients",
+        "A clear call to action to place an order"
+      ]
+    },
+    "dokterkopi": {
+      "overview": "A landing page for DokterKopi, a coffee shop in Jakarta. It sets the mood with an animated loading screen, then introduces the place, its signature menu, the space and where to find it.",
+      "highlights": [
+        "Animated loading screen that sets the tone",
+        "The story behind the place",
+        "Menu highlights",
+        "Photo gallery and location details"
+      ]
+    },
+    "rastani-coffee": {
+      "overview": "A landing page for Rastani Coffee & Friends, a coffee shop in Jakarta, built to tell the story of the place and make it easy to find.",
+      "highlights": [
+        "The story and atmosphere of the place",
+        "Menu overview",
+        "Interior and ambience photography",
+        "Location details"
+      ]
+    },
+    "async-job-scout": {
+      "overview": "A job-listing crawler built on Node.js. It runs asynchronously on the event loop without blocking, and keeps a record of everything it does on the file system.",
+      "highlights": [
+        "Non-blocking asynchronous crawling on the Node.js event loop",
+        "Event-driven design using EventEmitter",
+        "Results saved to a jobs.json file",
+        "Every action logged to activity.log",
+        "A web console to run a crawl and inspect the output"
+      ]
+    },
+    "metanoia-journal": {
+      "overview": "A website for a digital journal of ideas and reflections, designed to keep the focus on reading.",
+      "highlights": [
+        "Reading-first layout",
+        "Links to the author's social profiles"
+      ]
+    },
+    "portofolio-fauziah": {
+      "overview": "A portfolio website for Fauziah N. Farhi, a graphic designer, built to present her brand identity, logo, typography, poster and illustration work.",
+      "highlights": [
+        "Sections for brand identity, logos, typography, posters and illustration",
+        "A layout that lets the artwork take the lead",
+        "A contact section for new inquiries"
+      ]
+    },
+    "ameera": {
+      "overview": "A landing page for a free skincare-education meet-up hosted by PT Ameera Laboratori Sinergi. It builds anticipation with a countdown and turns interest into sign-ups with a registration form.",
+      "highlights": [
+        "Live countdown to the event",
+        "Registration form for participants",
+        "Clear event details: what it is, when it happens and why to attend"
+      ]
+    },
+    "prodictor-ai": {
+      "overview": "An AI-powered football prediction app. The live demo is hosted on Hugging Face Spaces and is temporarily unavailable.",
+      "highlights": []
+    }
   }
 }

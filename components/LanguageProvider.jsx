@@ -51,6 +51,7 @@ const LanguageContext = createContext({
   setLang: () => {},
   t: (key) => key,
   tOr: (key, fallback) => fallback,
+  tRaw: () => undefined,
 });
 
 export function LanguageProvider({ children }) {
@@ -108,7 +109,18 @@ export function LanguageProvider({ children }) {
     [lang]
   );
 
-  const value = useMemo(() => ({ lang, setLang, t, tOr }), [lang, setLang, t, tOr]);
+  // Nilai mentah apa adanya (teks, daftar, atau objek). Dipakai untuk daftar seperti
+  // poin-poin project. Mengembalikan undefined kalau kuncinya tidak ada.
+  const tRaw = useCallback(
+    (key) =>
+      lookup(dictionaries[lang], key) ?? lookup(dictionaries[DEFAULT_LANG], key),
+    [lang]
+  );
+
+  const value = useMemo(
+    () => ({ lang, setLang, t, tOr, tRaw }),
+    [lang, setLang, t, tOr, tRaw] 
+  );
 
   return (
     <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

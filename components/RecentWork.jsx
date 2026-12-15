@@ -7,6 +7,7 @@ import { TransitionLink as Link } from "./PageTransition";
 import Magnetic from "./Magnetic";
 import { useLanguage } from "./LanguageProvider";
 import ProjectModal from "./ProjectModal";
+import { useProjectDetail } from "./ProjectDetail";
 import { projects as allProjects } from "@/data/projects";
 
 const easing = [0.76, 0, 0.24, 1];
@@ -24,28 +25,9 @@ const featured = featuredSlugs
   .map((slug) => allProjects.find((project) => project.slug === slug))
   .filter(Boolean);
 
-// Prioritas link: `href` (halaman detail di portofolio ini) -> `url` (situs live,
-// dibuka di tab baru) -> kalau dua-duanya kosong, baris tidak bisa diklik.
-function ProjectLink({ project, children, ...props }) {
-  if (project.href) {
-    return (
-      <Link href={project.href} {...props}>
-        {children}
-      </Link>
-    );
-  }
-  if (project.url) {
-    return (
-      <a href={project.url} target="_blank" rel="noopener noreferrer" {...props}>
-        {children}
-      </a>
-    );
-  }
-  return <div {...props}>{children}</div>;
-}
-
 export default function RecentWork() {
   const { t, tOr } = useLanguage();
+  const { openProject } = useProjectDetail();
   const [modal, setModal] = useState({ active: false, index: 0 });
 
   const activate = (index) => setModal({ active: true, index });
@@ -89,12 +71,17 @@ export default function RecentWork() {
                 }}
                 className="mb-12 md:mb-0 md:border-b md:border-neutral-300"
               >
-                <ProjectLink
-                  project={project}
+                {/* Klik membuka panel detail project (bukan lagi langsung ke situs live) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    deactivate();
+                    openProject(project);
+                  }}
                   onMouseEnter={() => activate(index)}
                   onFocus={() => activate(index)}
                   onBlur={deactivate}
-                  className="block outline-none"
+                  className="block w-full cursor-pointer text-left outline-none"
                 >
                   {/* ----- MOBILE: kartu ----- */}
                   <div className="md:hidden">
@@ -147,7 +134,7 @@ export default function RecentWork() {
                       {tOr(`projectServices.${project.services}`, project.services)}
                     </motion.span>
                   </div>
-                </ProjectLink>
+                </button>
               </motion.div>
             );
           })}

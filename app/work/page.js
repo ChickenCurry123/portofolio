@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProjectModal from "@/components/ProjectModal";
 import { usePageTransition } from "@/components/PageTransition";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useProjectDetail } from "@/components/ProjectDetail";
 import { projects } from "@/data/projects";
 
 const easing = [0.76, 0, 0.24, 1];
@@ -21,24 +21,24 @@ const countFor = (filter) =>
     ? projects.length
     : projects.filter((p) => p.tags.includes(filter)).length;
 
-// Prioritas link: `href` (halaman detail di portofolio ini) -> `url` (situs live,
-// dibuka di tab baru) -> kalau dua-duanya kosong, baris tidak bisa diklik.
-function MaybeLink({ project, children, ...props }) {
-  if (project.href) {
-    return (
-      <Link href={project.href} {...props}>
-        {children}
-      </Link>
-    );
-  }
-  if (project.url) {
-    return (
-      <a href={project.url} target="_blank" rel="noopener noreferrer" {...props}>
-        {children}
-      </a>
-    );
-  }
-  return <div {...props}>{children}</div>;
+// Klik pada baris atau kartu membuka panel detail project (bukan lagi langsung ke situs live).
+// Situs live-nya ada sebagai tombol di dalam panel itu.
+function MaybeLink({ project, children, onClick, className = "", ...props }) {
+  const { openProject } = useProjectDetail();
+
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        onClick?.(event);
+        openProject(project);
+      }}
+      className={`w-full cursor-pointer text-left ${className}`}
+      {...props}
+    >
+      {children}
+    </button>
+  );
 }
 
 export default function WorkPage() {
@@ -184,6 +184,7 @@ export default function WorkPage() {
                         <MaybeLink
                           project={project}
                           onMouseEnter={() => setModal({ active: true, index: i })}
+                          onClick={resetModal}
                           className={`group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 border-b border-neutral-200 py-6 transition-opacity duration-500 md:grid-cols-[1.6fr_1fr_1.2fr_80px] md:py-8 ${
                             dimmed ? "opacity-30" : "opacity-100"
                           }`}
