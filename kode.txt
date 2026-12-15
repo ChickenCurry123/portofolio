@@ -1,0 +1,3770 @@
+﻿===== app/about/page.js =====
+import AboutView from "@/components/AboutView";
+
+// Server component supaya halaman ini punya metadata sendiri.
+// Seluruh tampilannya ada di components/AboutView.jsx.
+export const metadata = {
+  title: "About — Raihan Ramadhan",
+  description:
+    "Creative developer based in Jakarta. I design and build websites and full-stack apps.",
+};
+
+export default function AboutPage() {
+  return <AboutView />;
+}
+===== app/contact/page.js =====
+import ContactView from "@/components/ContactView";
+
+// Halaman ini sengaja berupa server component supaya bisa punya metadata sendiri.
+// Seluruh tampilannya ada di components/ContactView.jsx.
+export const metadata = {
+  title: "Contact — Raihan Ramadhan",
+  description:
+    "Tell me about your project. Get in touch for web design and development work.",
+};
+
+export default function ContactPage() {
+  return <ContactView />;
+}
+===== app/layout.js =====
+import "./globals.css";
+import localFont from "next/font/local";
+import SmoothScroll from "@/components/SmoothScroll";
+import { PageTransitionProvider } from "@/components/PageTransition";
+
+const neueMontreal = localFont({
+  src: [
+    {
+      path: "./fonts/NeueMontreal-Regular.otf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/NeueMontreal-Medium.otf",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/NeueMontreal-Bold.otf",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-neue-montreal",
+  display: "swap",
+});
+
+export const metadata = {
+  title: "Raihan Ramadhan — Creative Developer",
+  description: "Portfolio of Raihan Ramadhan",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body className={`${neueMontreal.variable} font-sans`}>
+        {/* SmoothScroll harus di LUAR PageTransitionProvider:
+            pengunci scroll di dalam transisi membutuhkan Lenis di atasnya. */}
+        <SmoothScroll>
+          <PageTransitionProvider>{children}</PageTransitionProvider>
+        </SmoothScroll>
+      </body>
+    </html>
+  );
+}
+===== app/page.js =====
+"use client";
+
+import { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import Intro from "@/components/Intro";
+import Navbar from "@/components/Navbar";
+import Hero from "@/components/Hero";
+import About from "@/components/About";
+import RecentWork from "@/components/RecentWork";
+import WorkGallery from "@/components/WorkGallery";
+import Footer from "@/components/Footer";
+import Curve from "@/components/Curve";
+import { usePageTransition } from "@/components/PageTransition";
+import { useScrollLock } from "@/components/SmoothScroll";
+
+export default function Home() {
+  // Sapaan "Hello" hanya diputar saat situs pertama kali dibuka di beranda.
+  // Kalau datang dari halaman lain lewat transisi, langsung tampil tanpa intro.
+  const { introDone, setIntroDone } = usePageTransition();
+  const [playedIntro] = useState(!introDone);
+  const [isLoading, setIsLoading] = useState(!introDone);
+
+  // Scroll terkunci selama sapaan intro berjalan
+  useScrollLock(isLoading);
+
+  useEffect(() => {
+    if (!isLoading) {
+      document.body.style.overflowY = "auto";
+      return;
+    }
+    document.body.style.overflowY = "hidden";
+    window.scrollTo(0, 0);
+  }, [isLoading]);
+
+  return (
+    <main className="relative bg-[#1C1D20]">
+      <AnimatePresence mode="wait">
+        {isLoading && (
+          <Intro
+            onFinish={() => {
+              setIsLoading(false);
+              setIntroDone(true);
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.div
+        initial={playedIntro ? { y: "100vh" } : false}
+        animate={{ y: isLoading ? "100vh" : "0" }}
+        transition={{
+          duration: 1.2,
+          ease: [0.76, 0, 0.24, 1],
+          delay: 0.1,
+        }}
+        className="relative z-10 bg-white"
+      >
+        {playedIntro && !isLoading && <Curve />}
+
+        <Navbar />
+        <Hero isLoading={isLoading} />
+        <About />
+        <RecentWork />
+        <div className="hidden md:block">
+          <WorkGallery />
+        </div>
+      </motion.div>
+
+      <Footer />
+    </main>
+  );
+}
+===== app/work/page.js =====
+"use client";
+
+import { useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import ProjectModal from "@/components/ProjectModal";
+import { usePageTransition } from "@/components/PageTransition";
+import { projects } from "@/data/projects";
+
+const easing = [0.76, 0, 0.24, 1];
+
+// Daftar filter dibuat otomatis dari `tags` di data/projects.js
+const filters = ["All", ...Array.from(new Set(projects.flatMap((p) => p.tags)))];
+
+const countFor = (filter) =>
+  filter === "All"
+    ? projects.length
+    : projects.filter((p) => p.tags.includes(filter)).length;
+
+// Prioritas link: `href` (halaman detail di portofolio ini) -> `url` (situs live,
+// dibuka di tab baru) -> kalau dua-duanya kosong, baris tidak bisa diklik.
+function MaybeLink({ project, children, ...props }) {
+  if (project.href) {
+    return (
+      <Link href={project.href} {...props}>
+        {children}
+      </Link>
+    );
+  }
+  if (project.url) {
+    return (
+      <a href={project.url} target="_blank" rel="noopener noreferrer" {...props}>
+        {children}
+      </a>
+    );
+  }
+  return <div {...props}>{children}</div>;
+}
+
+export default function WorkPage() {
+  // `covered` true selama layar tertutup panel transisi. Animasi masuk baru jalan setelah panel terbuka.
+  const { covered } = usePageTransition();
+  const ready = !covered;
+  const [filter, setFilter] = useState("All");
+  const [view, setView] = useState("list");
+  const [modal, setModal] = useState({ active: false, index: 0 });
+
+  const visible = useMemo(
+    () =>
+      filter === "All"
+        ? projects
+        : projects.filter((p) => p.tags.includes(filter)),
+    [filter]
+  );
+
+  const resetModal = () => setModal({ active: false, index: 0 });
+
+  const changeFilter = (next) => {
+    setFilter(next);
+    resetModal();
+  };
+
+  const changeView = (next) => {
+    setView(next);
+    resetModal();
+  };
+
+  return (
+    <main className="relative bg-[#1C1D20]">
+      <div className="relative z-10 bg-white">
+        <Navbar dark />
+
+        {/* ===== HEADER ===== */}
+        <section className="px-[6vw] pb-12 pt-[22vh] md:pb-16">
+          <div className="mx-auto max-w-[1600px]">
+            {/* Teks ini sementara. Ganti dengan kalimatmu sendiri. */}
+            <motion.h1
+              initial={{ y: 60, opacity: 0 }}
+              animate={ready ? { y: 0, opacity: 1 } : {}}
+              transition={{ duration: 0.8, ease: [0.33, 1, 0.68, 1], delay: 0.2 }}
+              className="max-w-[16ch] text-[clamp(2.5rem,5.6vw,5.5rem)] font-normal leading-[1.02] tracking-[-0.03em] text-[#1C1D20]"
+            >
+              Design &amp; code, shipped as real products.
+            </motion.h1>
+
+            {/* ===== FILTER + VIEW TOGGLE ===== */}
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={ready ? { y: 0, opacity: 1 } : {}}
+              transition={{ duration: 0.8, ease: [0.33, 1, 0.68, 1], delay: 0.35 }}
+              className="mt-10 flex flex-wrap items-center justify-between gap-6 md:mt-14"
+            >
+              <div className="flex flex-wrap gap-3">
+                {filters.map((f) => (
+                  <FilterPill
+                    key={f}
+                    label={f}
+                    count={countFor(f)}
+                    active={filter === f}
+                    onClick={() => changeFilter(f)}
+                  />
+                ))}
+              </div>
+
+              <div className="hidden gap-3 md:flex">
+                <ViewButton
+                  label="Tampilan daftar"
+                  active={view === "list"}
+                  onClick={() => changeView("list")}
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path
+                      d="M2 4h14M2 9h14M2 14h14"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </ViewButton>
+                <ViewButton
+                  label="Tampilan grid"
+                  active={view === "grid"}
+                  onClick={() => changeView("grid")}
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <rect x="2" y="2" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.5" />
+                    <rect x="10.5" y="2" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.5" />
+                    <rect x="2" y="10.5" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.5" />
+                    <rect x="10.5" y="10.5" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+                </ViewButton>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ===== PROJECTS ===== */}
+        <section className="px-[6vw] pb-32 md:pb-44">
+          <div className="mx-auto max-w-[1600px]">
+            {view === "list" ? (
+              <>
+                {/* Mobile: kartu bergambar */}
+                <div className="space-y-12 md:hidden">
+                  {visible.map((project, i) => (
+                    <ProjectCard key={project.slug} project={project} index={i} />
+                  ))}
+                </div>
+
+                {/* Desktop: tabel dengan preview di kursor */}
+              <div
+                key={`list-${filter}`}
+                onMouseLeave={resetModal}
+                className="hidden md:block"
+              >
+                {/* Kepala tabel */}
+                <div className="hidden grid-cols-[1.6fr_1fr_1.2fr_80px] pb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-400 md:grid">
+                  <span>Client</span>
+                  <span>Location</span>
+                  <span>Services</span>
+                  <span className="text-right">Year</span>
+                </div>
+
+                <div className="border-t border-neutral-200">
+                  {visible.map((project, i) => {
+                    const dimmed = modal.active && modal.index !== i;
+
+                    return (
+                      <motion.div
+                        key={project.slug}
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.1 }}
+                        transition={{ duration: 0.6, delay: i * 0.05, ease: easing }}
+                      >
+                        <MaybeLink
+                          project={project}
+                          onMouseEnter={() => setModal({ active: true, index: i })}
+                          className={`group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 border-b border-neutral-200 py-6 transition-opacity duration-500 md:grid-cols-[1.6fr_1fr_1.2fr_80px] md:py-8 ${
+                            dimmed ? "opacity-30" : "opacity-100"
+                          }`}
+                        >
+                          <h3 className="order-1 text-[8vw] leading-none tracking-[-0.03em] text-[#1C1D20] transition-transform duration-500 ease-out md:order-none md:text-[2.4vw] md:group-hover:translate-x-4">
+                            {project.title}
+                          </h3>
+                          <span className="hidden text-[15px] text-neutral-600 md:block">
+                            {project.location}
+                          </span>
+                          <span className="order-3 col-span-2 text-sm text-neutral-600 md:order-none md:col-span-1 md:text-[15px]">
+                            {project.services}
+                          </span>
+                          <span className="order-2 text-sm text-neutral-600 md:order-none md:text-right md:text-[15px]">
+                            {project.year}
+                          </span>
+                        </MaybeLink>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+              </>
+            ) : (
+              <div
+                key={`grid-${filter}`}
+                className="grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-2 md:gap-y-20"
+              >
+                {visible.map((project, i) => (
+                  <ProjectCard key={project.slug} project={project} index={i} />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Preview yang mengikuti kursor (hanya tampilan daftar, desktop) */}
+      {view === "list" && (
+        <ProjectModal
+          projects={visible}
+          active={modal.active}
+          index={modal.index}
+        />
+      )}
+
+      <Footer curveColor="#ffffff" />
+    </main>
+  );
+}
+
+/* ---------- KARTU PROJECT (tampilan grid + daftar di mobile) ---------- */
+function ProjectCard({ project, index = 0 }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.7, delay: (index % 2) * 0.1, ease: easing }}
+    >
+      <MaybeLink project={project} className="group block">
+        <div
+          className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden"
+          style={{ backgroundColor: project.color }}
+        >
+          <div className="relative h-[70%] w-[80%] overflow-hidden shadow-xl transition-transform duration-700 ease-out group-hover:scale-105">
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+
+        <h3 className="mt-5 text-[clamp(1.5rem,7vw,2.25rem)] leading-tight tracking-[-0.02em] text-[#1C1D20] md:text-3xl">
+          {project.title}
+        </h3>
+
+        <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-4 text-sm text-neutral-600">
+          <span>{project.services}</span>
+          <span>{project.year}</span>
+        </div>
+      </MaybeLink>
+    </motion.div>
+  );
+}
+
+/* ---------- FILTER PILL ---------- */
+function FilterPill({ label, count, active, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className="group relative overflow-hidden rounded-full border border-neutral-200 px-6 py-3 text-[15px] md:px-7 md:py-4"
+    >
+      {/* Latar gelap yang meluncur ke pil aktif */}
+      {active && (
+        <motion.span
+          layoutId="filter-active"
+          transition={{ duration: 0.5, ease: easing }}
+          className="absolute inset-0 rounded-full bg-[#1C1D20]"
+        />
+      )}
+
+      {/* Latar biru yang naik saat di-hover (pil tidak aktif) */}
+      {!active && (
+        <span className="absolute inset-0 translate-y-full rounded-full bg-[#455CE9] transition-transform duration-500 ease-out group-hover:translate-y-0" />
+      )}
+
+      <span
+        className={`relative z-10 transition-colors duration-300 ${
+          active ? "text-white" : "text-[#1C1D20] group-hover:text-white"
+        }`}
+      >
+        {label}
+        <sup className="ml-0.5 text-[10px]">{count}</sup>
+      </span>
+    </button>
+  );
+}
+
+/* ---------- VIEW TOGGLE BUTTON ---------- */
+function ViewButton({ children, label, active, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={active}
+      className={`flex h-12 w-12 items-center justify-center rounded-full border transition-colors duration-300 md:h-14 md:w-14 ${
+        active
+          ? "border-[#1C1D20] bg-[#1C1D20] text-white"
+          : "border-neutral-200 bg-white text-[#1C1D20] hover:border-neutral-400"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+===== components/About.jsx =====
+"use client";
+
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useScroll,
+  useInView,
+  useAnimationControls,
+} from "framer-motion";
+
+import { useRef, useState, useEffect } from "react";
+import { TransitionLink } from "@/components/PageTransition";
+
+export default function About() {
+  const container = useRef(null);
+
+  const phrase =
+    "Helping brands to stand out in the digital age. Together we will set the new status quo. No nonsense, always on the cutting edge.";
+
+  const words = phrase.split(" ");
+
+  // ==========================================
+  // SECTION DETECTION
+  // ==========================================
+
+  const isInView = useInView(container, {
+    amount: 0.25,
+  });
+
+  const textControls = useAnimationControls();
+
+  // ==========================================
+  // TEXT REVEAL
+  // ==========================================
+
+  useEffect(() => {
+    if (isInView) {
+      textControls.start("visible");
+    } else {
+      textControls.start("hidden");
+    }
+  }, [isInView, textControls]);
+
+  // ==========================================
+  // SCROLL PROGRESS
+  // ==========================================
+
+  const { scrollYProgress } = useScroll({
+    target: container,
+    offset: ["start end", "end start"],
+  });
+
+  // ==========================================
+  // MAIN CONTENT PARALLAX
+  // ==========================================
+
+  const rawTextY = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    [70, 0, -70]
+  );
+
+  const yText = useSpring(rawTextY, {
+    stiffness: 80,
+    damping: 22,
+    mass: 0.8,
+  });
+
+  // ==========================================
+  // BACKGROUND ABOUT
+  // ==========================================
+
+  const rawBackgroundY = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    [80, 0, -80]
+  );
+
+  const backgroundY = useSpring(rawBackgroundY, {
+    stiffness: 60,
+    damping: 20,
+  });
+
+  // ==========================================
+  // BUTTON PARALLAX
+  // ==========================================
+
+  const rawButtonY = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    [120, 0, -120]
+  );
+
+  const yBola = useSpring(rawButtonY, {
+    stiffness: 70,
+    damping: 20,
+    mass: 0.8,
+  });
+
+  // ==========================================
+  // LINE
+  // ==========================================
+
+  const scaleLine = useTransform(
+    scrollYProgress,
+    [0.1, 0.4],
+    [0, 1]
+  );
+
+  // ==========================================
+  // MAGNET BUTTON
+  // ==========================================
+
+  const buttonRef = useRef(null);
+
+  const [isHovered, setIsHovered] = useState(false);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const quickX = useSpring(mouseX, {
+    stiffness: 150,
+    damping: 15,
+  });
+
+  const quickY = useSpring(mouseY, {
+    stiffness: 150,
+    damping: 15,
+  });
+
+  const handleMouseMove = (e) => {
+    if (!buttonRef.current) return;
+
+    const {
+      left,
+      top,
+      width,
+      height,
+    } = buttonRef.current.getBoundingClientRect();
+
+    mouseX.set(
+      (e.clientX - (left + width / 2)) * 0.35
+    );
+
+    mouseY.set(
+      (e.clientY - (top + height / 2)) * 0.35
+    );
+  };
+
+  return (
+    <section
+      id="about"
+      ref={container}
+      className="
+        relative
+        w-full
+        bg-white
+        text-black
+        px-[6vw]
+        pt-32
+        pb-16
+        md:pt-60
+        overflow-hidden
+      "
+    >
+
+      {/* ==========================================
+          BACKGROUND ABOUT
+      ========================================== */}
+
+      <motion.div
+        style={{ y: backgroundY }}
+        className="
+          pointer-events-none
+          absolute
+          inset-0
+          flex
+          items-center
+          justify-center
+        "
+      >
+        <span
+          className="
+            text-[22vw]
+            font-semibold
+            uppercase
+            text-black/[0.025]
+            blur-[1px]
+            select-none
+            whitespace-nowrap
+          "
+        >
+          About
+        </span>
+      </motion.div>
+
+
+      {/* ==========================================
+          CONTENT
+      ========================================== */}
+
+      <div className="max-w-[1100px] mx-auto relative z-10">
+
+        <motion.div style={{ y: yText }}>
+
+
+          {/* ======================================
+              BIG ABOUT TEXT
+          ====================================== */}
+
+          <div
+            className="
+              flex
+              flex-wrap
+              gap-x-[0.3em]
+              gap-y-[0.2em]
+              mb-12
+              w-full
+              cursor-default
+            "
+          >
+
+            {words.map((word, i) => (
+
+              <span
+                key={i}
+                className="
+                  inline-block
+                  overflow-hidden
+                  py-[0.08em]
+                "
+              >
+
+                <motion.span
+                  initial="hidden"
+                  animate={textControls}
+                  variants={{
+                    hidden: {
+                      y: "110%",
+                    },
+
+                    visible: {
+                      y: "0%",
+                      transition: {
+                        duration: 0.9,
+                        delay: i * 0.025,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
+                    },
+                  }}
+                  className="
+                    block
+                    text-[clamp(1.5rem,2.8vw,2.5rem)]
+                    leading-[1.1]
+                    font-medium
+                    will-change-transform
+                  "
+                >
+                  {word}
+                </motion.span>
+
+              </span>
+
+            ))}
+
+          </div>
+
+
+          {/* ======================================
+              LINE
+          ====================================== */}
+
+          <div
+            className="
+              relative
+              w-full
+              h-px
+              bg-neutral-200
+              mb-10
+            "
+          >
+
+            <motion.div
+              style={{
+                scaleX: scaleLine,
+                transformOrigin: "left",
+              }}
+              className="
+                absolute
+                inset-0
+                bg-neutral-800
+                will-change-transform
+              "
+            />
+
+          </div>
+
+
+          {/* ======================================
+              BOTTOM CONTENT
+          ====================================== */}
+
+          <div
+            className="
+              flex
+              flex-col
+              md:flex-row
+              justify-between
+              gap-16
+            "
+          >
+
+            {/* ====================================
+                LEFT CONTENT
+            ==================================== */}
+
+            <div className="space-y-10">
+
+              {/* PARAGRAPH */}
+
+              <p
+                className="
+                  max-w-md
+                  text-[18px]
+                  leading-[1.6]
+                  text-neutral-600
+                  italic
+                "
+              >
+                The combination of my passion for design,
+                code & interaction positions me in a unique
+                place in the web design world.
+              </p>
+
+
+              {/* ==================================
+                  INFO
+              ================================== */}
+
+              <div
+                className="
+                  grid
+                  grid-cols-2
+                  gap-x-12
+                  gap-y-8
+                  text-[13px]
+                "
+              >
+
+                {[
+                  ["Location", "Jakarta, ID"],
+                  ["Focus", "Fullstack Development & DevOps Engineering "],
+                  ["Status", "Available"],
+                  ["Exp.", "2+ Years"],
+                ].map(([label, value]) => (
+
+                  <div
+                    key={label}
+                    className="group w-fit"
+                  >
+
+                    <p
+                      className="
+                        uppercase
+                        tracking-widest
+                        text-neutral-400
+                        mb-1
+                      "
+                    >
+                      {label}
+                    </p>
+
+                    <p className="font-medium text-black">
+                      {value}
+                    </p>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+            </div>
+
+
+            {/* ====================================
+                MAGNET BUTTON
+            ==================================== */}
+
+            <motion.div
+              style={{ y: yBola }}
+              className="mt-0 self-end md:mt-32 md:self-auto"
+            >
+
+              <TransitionLink
+                href="/about"
+                label="About"
+                className="block w-fit"
+              >
+              <motion.div
+                ref={buttonRef}
+                style={{
+                  x: quickX,
+                  y: quickY,
+                }}
+                onMouseMove={handleMouseMove}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => {
+                  setIsHovered(false);
+                  mouseX.set(0);
+                  mouseY.set(0);
+                }}
+                className="
+                  relative
+                  flex
+                  h-32
+                  w-32
+                  md:h-52
+                  md:w-52
+                  items-center
+                  justify-center
+                  rounded-full
+                  bg-[#1C1D20]
+                  overflow-hidden
+                  shadow-xl
+                  cursor-pointer
+                  will-change-transform
+                "
+              >
+
+                {/* HOVER BACKGROUND */}
+
+                <motion.div
+                  animate={{
+                    y: isHovered ? "0%" : "100%",
+                  }}
+                  transition={{
+                    duration: 0.4,
+                    ease: [0.76, 0, 0.24, 1],
+                  }}
+                  className="
+                    absolute
+                    inset-0
+                    bg-[#455CE9]
+                  "
+                />
+
+                <span
+                  className="
+                    relative
+                    z-10
+                    text-white
+                    text-[18px]
+                  "
+                >
+                  About me
+                </span>
+
+              </motion.div>
+              </TransitionLink>
+
+            </motion.div>
+
+          </div>
+
+        </motion.div>
+
+      </div>
+
+    </section>
+  );
+}
+===== components/AboutView.jsx =====
+"use client";
+
+import { useRef } from "react";
+import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Magnetic from "@/components/Magnetic";
+import { TransitionLink, usePageTransition } from "@/components/PageTransition";
+import { site } from "@/data/site";
+
+const easing = [0.76, 0, 0.24, 1];
+const rise = [0.33, 1, 0.68, 1];
+
+// ==========================================================
+// ISI HALAMAN. Semua teks di bawah ini DRAF, edit sesukamu.
+// Draf ini kutulis dari fakta yang ada di portofolio dan situs
+// project-mu (Jakarta, Fullstack, project yayasan / dealer / crawler),
+// bukan dari cerita pribadi. Tambahkan yang khas tentang dirimu.
+// ==========================================================
+
+const headline = ["I design and build", "websites people enjoy"];
+
+const intro = [
+  "I help individuals and brands around the world build a strong online identity, with websites and applications designed to meet their needs.",
+  "Always exploring",
+];
+
+const services = [
+  {
+    title: "Design",
+    text: "Layouts, typography and motion for brands that want to feel considered, not templated. Every detail is chosen, never defaulted.",
+  },
+  {
+    title: "Development",
+    text: "I build fast, reliable web applications, from interface to backend, with clean code that is easy to maintain and scale.",
+  },
+  {
+    title: "DevOps",
+    text: "I containerize, automate and deploy. CI/CD pipelines, Docker and self-hosted infrastructure keep releases smooth and systems stable.",
+  },
+];
+
+const facts = [
+  ["Location", site.location],
+  ["Focus", site.focus],
+  ["Status", site.status],
+  ["Experience", site.experience],
+];
+
+export default function AboutView() {
+  const { covered } = usePageTransition();
+  const ready = !covered;
+
+  // Parallax halus pada foto
+  const photoRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: photoRef,
+    offset: ["start end", "end start"],
+  });
+  const photoY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
+
+  return (
+    <main className="relative bg-[#1C1D20]">
+      <div className="relative z-10 bg-white text-[#1C1D20]">
+        <Navbar dark />
+
+        {/* ===== HEADER ===== */}
+        <section className="px-[6vw] pt-[26vh]">
+          <div className="mx-auto grid max-w-[1500px] gap-x-10 md:grid-cols-12">
+            <h1 className="text-[clamp(2.5rem,5.6vw,6rem)] font-normal leading-[1.02] tracking-[-0.03em] md:col-span-9 md:col-start-2">
+              {headline.map((line, i) => (
+                <span key={line} className="block overflow-hidden py-[0.06em]">
+                  <motion.span
+                    className="block"
+                    initial={{ y: "110%" }}
+                    animate={ready ? { y: "0%" } : {}}
+                    transition={{
+                      duration: 0.9,
+                      ease: easing,
+                      delay: 0.1 + i * 0.1,
+                    }}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
+
+            {/* Garis dengan lingkaran biru yang menimpanya */}
+            <div className="relative mt-[10vh] border-t border-neutral-200 md:col-span-10 md:col-start-2">
+              <div className="absolute right-[6%] top-0 -translate-y-1/2">
+                <Magnetic strength={0.3}>
+                  <TransitionLink
+                    href="/contact"
+                    label="Contact"
+                    className="flex h-[clamp(6.5rem,9vw,11rem)] w-[clamp(6.5rem,9vw,11rem)] items-center justify-center rounded-full bg-[#455CE9] text-center text-[clamp(0.95rem,1.2vw,1.2rem)] leading-tight text-white transition-transform duration-500 ease-out hover:scale-105"
+                  >
+                    Get in
+                    <br />
+                    touch
+                  </TransitionLink>
+                </Magnetic>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== PERKENALAN + FOTO ===== */}
+        <section className="px-[6vw] pt-[10vh]">
+          <div className="mx-auto grid max-w-[1500px] gap-x-10 gap-y-12 md:grid-cols-12">
+            <Reveal className="hidden md:col-span-1 md:block">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 12H20M20 12L13 5M20 12L13 19"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Reveal>
+
+            <Reveal className="space-y-6 text-[clamp(1.05rem,1.3vw,1.3rem)] leading-[1.6] md:col-span-3 md:col-start-2">
+              {intro.map((paragraph, i) => (
+                <p
+                  key={paragraph}
+                  className={i === 1 ? "text-neutral-400" : undefined}
+                >
+                  {paragraph}
+                  {i === 1 && <SearchingDots />}
+                </p>
+              ))}
+            </Reveal>
+
+            <Reveal delay={0.1} className="md:col-span-6 md:col-start-6">
+              <div
+                ref={photoRef}
+                className="relative aspect-[4/3] w-full overflow-hidden bg-[#9ea3a3]"
+              >
+                <motion.div
+                  style={{ y: photoY }}
+                  className="absolute inset-x-0 -top-[10%] h-[120%]"
+                >
+                  <Image
+                    src={site.photo}
+                    alt={site.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover"
+                    style={{ objectPosition: site.photoPosition }}
+                  />
+                </motion.div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ===== FAKTA SINGKAT ===== */}
+        <section className="px-[6vw] pt-[14vh]">
+          <div className="mx-auto grid max-w-[1500px] grid-cols-2 gap-x-10 gap-y-10 border-t border-neutral-200 pt-10 md:grid-cols-4">
+            {facts.map(([label, value], i) => (
+              <Reveal key={label} delay={i * 0.06}>
+                <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-neutral-400">
+                  {label}
+                </p>
+                <p className="text-[clamp(1rem,1.3vw,1.3rem)]">{value}</p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* ===== LAYANAN ===== */}
+        <section className="px-[6vw] pb-[20vh] pt-[18vh]">
+          <div className="mx-auto max-w-[1500px]">
+            <Reveal>
+              <p className="mb-8 text-[11px] uppercase tracking-[0.25em] text-neutral-500 md:mb-12 md:text-xs">
+                What I do
+              </p>
+            </Reveal>
+
+            <div className="border-t border-neutral-200">
+              {services.map((service, i) => (
+                <Reveal key={service.title} delay={i * 0.06}>
+                  <div className="group grid gap-4 border-b border-neutral-200 py-8 md:grid-cols-12 md:items-start md:gap-x-10 md:py-12">
+                    <span className="text-sm text-neutral-400 md:col-span-1 md:pt-3">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h2 className="text-[clamp(1.75rem,3.2vw,3.5rem)] leading-none tracking-[-0.03em] transition-transform duration-500 ease-out group-hover:translate-x-3 md:col-span-6">
+                      {service.title}
+                    </h2>
+                    <p className="max-w-[46ch] text-[clamp(1rem,1.15vw,1.15rem)] leading-relaxed text-neutral-600 md:col-span-5">
+                      {service.text}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <Footer curveColor="#ffffff" />
+    </main>
+  );
+}
+
+/* ---------- MUNCUL SAAT DI-SCROLL ---------- */
+function Reveal({ children, delay = 0, className }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.8, ease: rise, delay }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+/* ---------- TITIK "SEARCHING" (. .. ... lalu ulang) ---------- */
+function SearchingDots() {
+  return (
+    <span aria-hidden="true">
+      {[0, 1, 2].map((i) => {
+        const start = 0.12 + i * 0.2; // titik muncul bergantian
+        return (
+          <motion.span
+            key={i}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0, 1, 1, 0] }}
+            transition={{
+              duration: 2,
+              times: [0, start, start + 0.08, 0.9, 1],
+              ease: "linear",
+              repeat: Infinity,
+            }}
+          >
+            .
+          </motion.span>
+        );
+      })}
+    </span>
+  );
+}
+===== components/ContactView.jsx =====
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { motion } from "framer-motion";
+import Navbar from "@/components/Navbar";
+import Magnetic from "@/components/Magnetic";
+import { usePageTransition } from "@/components/PageTransition";
+import { site } from "@/data/site";
+
+const easing = [0.76, 0, 0.24, 1];
+const rise = [0.33, 1, 0.68, 1];
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Pertanyaan di form. Urutan = nomor 01, 02, dst.
+const fields = [
+  {
+    name: "name",
+    label: "What should I call you?",
+    placeholder: "Your name",
+    type: "text",
+    required: true,
+    autoComplete: "name",
+  },
+  {
+    name: "email",
+    label: "Where can I reach you?",
+    placeholder: "you@email.com",
+    type: "email",
+    required: true,
+    autoComplete: "email",
+  },
+  {
+    name: "organization",
+    label: "Who are you working with?",
+    placeholder: "Company or organization",
+    type: "text",
+    required: false,
+    autoComplete: "organization",
+  },
+  {
+    name: "services",
+    label: "What do you need help with?",
+    placeholder: "Web design, web development, ...",
+    type: "text",
+    required: false,
+  },
+  {
+    name: "message",
+    label: "Tell me about your project",
+    placeholder: "A few lines about your idea, timeline or budget",
+    type: "textarea",
+    required: true,
+  },
+];
+
+const emptyValues = {
+  name: "",
+  email: "",
+  organization: "",
+  services: "",
+  message: "",
+};
+
+function validate(values) {
+  const errors = {};
+  if (!values.name.trim()) errors.name = "Please tell me your name.";
+  if (!values.email.trim()) {
+    errors.email = "I need your email to reply.";
+  } else if (!EMAIL_PATTERN.test(values.email.trim())) {
+    errors.email = "That email doesn't look right.";
+  }
+  if (!values.message.trim()) {
+    errors.message = "Write a few lines about your project.";
+  }
+  return errors;
+}
+
+// Pesan yang terisi otomatis di WhatsApp. Pengirim masih bisa mengeditnya sebelum mengirim.
+function buildMessage(v) {
+  const from = v.organization.trim() ? ` from ${v.organization.trim()}` : "";
+  const looking = v.services.trim() ? `Looking for: ${v.services.trim()}\n` : "";
+  return `Hi ${site.firstName}, I'm ${v.name.trim()}${from}.\n\n${looking}Email: ${v.email.trim()}\n\n${v.message.trim()}`;
+}
+
+function formatTime() {
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+  return `${time} GMT+7`;
+}
+
+function LocalTime() {
+  const [time, setTime] = useState(formatTime);
+
+  useEffect(() => {
+    const id = setInterval(() => setTime(formatTime()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Waktu di server dan di browser bisa beda, jadi mismatch sesaat tidak masalah.
+  return <span suppressHydrationWarning>{time}</span>;
+}
+
+export default function ContactView() {
+  const { covered } = usePageTransition();
+  const ready = !covered;
+
+  const [values, setValues] = useState(emptyValues);
+  const [errors, setErrors] = useState({});
+  const [sent, setSent] = useState(false);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const nextErrors = validate(values);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    const url = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
+      buildMessage(values)
+    )}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+    setSent(true);
+  };
+
+  return (
+    <main className="relative min-h-screen bg-[#1C1D20] text-white">
+      <Navbar />
+
+      <section className="px-[6vw] pb-10 pt-[26vh]">
+        <div className="mx-auto grid max-w-[1500px] gap-x-10 md:grid-cols-12">
+          {/* ===== HEADING ===== */}
+          <h1 className="text-[clamp(2.75rem,5.8vw,6.5rem)] font-normal leading-[1] tracking-[-0.03em] md:col-span-8 md:col-start-2">
+            {["Tell me about", "your project"].map((line, i) => (
+              <span key={line} className="block overflow-hidden py-[0.06em]">
+                <motion.span
+                  className="block"
+                  initial={{ y: "110%" }}
+                  animate={ready ? { y: "0%" } : {}}
+                  transition={{ duration: 0.9, ease: easing, delay: 0.1 + i * 0.1 }}
+                >
+                  {line}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+
+          {/* ===== FOTO + PANAH ===== */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={ready ? { opacity: 1, scale: 1 } : {}}
+            transition={{ duration: 0.8, ease: rise, delay: 0.35 }}
+            className="mt-12 md:col-span-3 md:col-start-10 md:mt-0 md:self-center"
+          >
+            <div className="relative h-[clamp(5rem,6.5vw,8rem)] w-[clamp(5rem,6.5vw,8rem)] overflow-hidden rounded-full bg-[#9ea3a3]">
+              {/* Foto dari site.avatar (data/site.js). */}
+              <Image
+                src={site.avatar}
+                alt={site.name}
+                fill
+                sizes="130px"
+                className="object-cover"
+                style={{ objectPosition: site.avatarPosition }}
+              />
+            </div>
+
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              className="mt-[clamp(2rem,4vw,4.5rem)] text-white"
+              aria-hidden="true"
+            >
+              <path
+                d="M7 7L17 17M17 17H7M17 17V7"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </motion.div>
+
+          {/* ===== FORM ===== */}
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="relative mb-[clamp(5rem,10vw,10rem)] mt-[14vh] border-t border-neutral-800 md:col-span-7 md:col-start-2"
+          >
+            {fields.map((field, index) => (
+              <Field
+                key={field.name}
+                index={index}
+                field={field}
+                value={values[field.name]}
+                error={errors[field.name]}
+                onChange={handleChange}
+                ready={ready}
+              />
+            ))}
+
+            {/* Tombol bulat yang menimpa garis terakhir */}
+            <div className="absolute bottom-0 right-[4%] translate-y-1/2">
+              <Magnetic strength={0.3}>
+                <button
+                  type="submit"
+                  className="group relative flex h-[clamp(7.5rem,12vw,14.5rem)] w-[clamp(7.5rem,12vw,14.5rem)] items-center justify-center overflow-hidden rounded-full bg-[#455CE9] text-[clamp(1rem,1.3vw,1.3rem)] text-white transition-transform duration-500 ease-out hover:scale-105"
+                >
+                  <span className="relative z-10">Send it!</span>
+                </button>
+              </Magnetic>
+            </div>
+
+            {sent && (
+              <p
+                role="status"
+                className="absolute left-0 top-full mt-10 max-w-[44ch] text-sm leading-relaxed text-neutral-400"
+              >
+                WhatsApp should open in a new tab with your message ready to send.
+                Nothing happened? Email me at{" "}
+                <a
+                  href={`mailto:${site.email}`}
+                  className="text-white underline underline-offset-4"
+                >
+                  {site.email}
+                </a>
+                .
+              </p>
+            )}
+          </form>
+
+          {/* ===== DETAIL KONTAK ===== */}
+          <aside className="mt-[14vh] space-y-14 pt-8 md:col-span-3 md:col-start-10">
+            <DetailGroup label="Contact details">
+              {/* Ukuran font = 5.6% lebar kolom, jadi email selalu muat satu baris.
+                  Mau lebih kecil/besar? ubah angka 5.6cqw. */}
+              <a
+                href={`mailto:${site.email}`}
+                className="block whitespace-nowrap text-[clamp(0.8rem,5.6cqw,1.3rem)] transition-opacity hover:opacity-60"
+              >
+                {site.email}
+              </a>
+              <a
+                href={`tel:+${site.whatsapp}`}
+                className="block transition-opacity hover:opacity-60"
+              >
+                {site.phone}
+              </a>
+            </DetailGroup>
+
+            <DetailGroup label="Based in">
+              <p>{site.location}</p>
+              <p>Status: {site.status}</p>
+            </DetailGroup>
+
+            <DetailGroup label="Socials">
+              {site.socials.map((social) => {
+                const external = social.href.startsWith("http");
+                return (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    {...(external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                    className="block transition-opacity hover:opacity-60"
+                  >
+                    {social.label}
+                  </a>
+                );
+              })}
+            </DetailGroup>
+          </aside>
+        </div>
+
+        {/* ===== BAR BAWAH ===== */}
+        <div className="mx-auto mt-[22vh] flex max-w-[1500px] flex-col gap-10 pb-6 text-sm md:flex-row md:items-end md:justify-between">
+          <div className="flex gap-16">
+            <InfoItem label="Version" value="2026 © Edition" />
+            <InfoItem label="Local time" value={<LocalTime />} />
+          </div>
+
+          <div>
+            <p className="mb-3 text-[11px] uppercase tracking-[0.15em] text-neutral-400">
+              Socials
+            </p>
+            <div className="flex gap-8 text-[clamp(1rem,1.2vw,1.2rem)]">
+              {site.socials.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  {...(social.href.startsWith("http")
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                  className="transition-opacity hover:opacity-60"
+                >
+                  {social.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/* ---------- SATU PERTANYAAN DI FORM ---------- */
+function Field({ index, field, value, error, onChange, ready }) {
+  const id = `contact-${field.name}`;
+
+  const shared = {
+    id,
+    name: field.name,
+    value,
+    onChange,
+    placeholder: field.required ? `${field.placeholder} *` : field.placeholder,
+    autoComplete: field.autoComplete,
+    "aria-invalid": Boolean(error),
+    "aria-describedby": error ? `${id}-error` : undefined,
+    className:
+      "w-full bg-transparent text-[clamp(1.1rem,1.7vw,1.6rem)] text-white outline-none placeholder:text-neutral-500",
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      animate={ready ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.8, ease: rise, delay: 0.5 + index * 0.08 }}
+      // Garis putih yang "terisi" dari kiri ke kanan saat field difokus
+      className="relative border-b border-neutral-800 py-8 after:absolute after:bottom-[-1px] after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-700 after:ease-out focus-within:after:scale-x-100 md:py-10"
+    >
+      <div className="grid grid-cols-[2.75rem_1fr] md:grid-cols-[5.25rem_1fr]">
+        <span className="pt-2 text-sm text-neutral-500">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+
+        <div>
+          <label
+            htmlFor={id}
+            className="block text-[clamp(1.25rem,2vw,1.9rem)] leading-tight"
+          >
+            {field.label}
+          </label>
+
+          <div className="mt-5">
+            {field.type === "textarea" ? (
+              <textarea
+                rows={5}
+                {...shared}
+                className={`${shared.className} min-h-[14vh] resize-none`}
+              />
+            ) : (
+              <input type={field.type} {...shared} />
+            )}
+          </div>
+
+          {error && (
+            <p
+              id={`${id}-error`}
+              role="alert"
+              className="mt-3 text-sm text-[#ff7a7a]"
+            >
+              {error}
+            </p>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ---------- BAGIAN KECIL ---------- */
+function DetailGroup({ label, children }) {
+  return (
+    <div className="@container">
+      <p className="mb-5 text-[11px] uppercase tracking-[0.15em] text-neutral-400">
+        {label}
+      </p>
+      <div className="space-y-3 text-[clamp(1.05rem,1.35vw,1.4rem)] leading-snug">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function InfoItem({ label, value }) {
+  return (
+    <div>
+      <p className="mb-3 text-[11px] uppercase tracking-[0.15em] text-neutral-400">
+        {label}
+      </p>
+      <p className="text-[clamp(1rem,1.2vw,1.2rem)]">{value}</p>
+    </div>
+  );
+}
+===== components/Curve.jsx =====
+"use client";
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+
+export default function Curve() {
+    const [width, setWidth] = useState(0);
+
+    useEffect(() => {
+        // Set lebar awal dan handle resize layar
+        const handleResize = () => setWidth(window.innerWidth);
+        handleResize();
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
+
+    // Jangan render SVG kalau lebar belum dapat (biar tidak lompat)
+    if (width === 0) return null;
+
+    // Animasi path SVG
+    const curveVariants = {
+        initial: {
+            // M0 300 = Titik kiri
+            // Q tengah 600 = Lengkungan ditarik jauh ke bawah (300px ke bawah)
+            // L lebar 300 = Titik kanan
+            d: `M0 300 Q${width / 2} 600 ${width} 300 L${width} 0 L0 0 Z`
+        },
+        enter: {
+            // Q tengah 300 = Titik tengah lurus dengan titik kiri/kanan
+            d: `M0 300 Q${width / 2} 300 ${width} 300 L${width} 0 L0 0 Z`,
+            transition: { 
+                duration: 1, 
+                ease: [0.76, 0, 0.24, 1],
+                delay: 0.2 
+            }
+        }
+    };
+
+    return (
+        <div className="absolute top-0 left-0 w-full pointer-events-none z-[99]">
+            <svg 
+                className="w-full h-[600px] overflow-visible"
+                style={{ transform: "translateY(-300px)" }} 
+            >
+                <motion.path
+                    variants={curveVariants}
+                    initial="initial"
+                    animate="enter"
+                    fill="white"
+                />
+            </svg>
+        </div>
+    );
+}
+===== components/Footer.jsx =====
+"use client";
+import { useRef } from "react";
+import { useScroll, useTransform, motion, useSpring } from "framer-motion";
+import Image from "next/image";
+import { site } from "@/data/site";
+
+// Satu sumber untuk email: teks yang tampil dan link mailto selalu sama.
+// Ganti dengan alamat yang kamu mau dipakai.
+const EMAIL = site.email;
+
+// Warna default lengkungan = latar section tepat di atas footer.
+// Di beranda itu WorkGallery (#f1f1f1). Halaman lain bisa mengirim
+// prop `curveColor`, misalnya <Footer curveColor="#ffffff" />.
+const COLOR_ABOVE = "#f1f1f1";
+
+function Magnetic({ children, className }) {
+  const ref = useRef(null);
+  const x = useSpring(0, { stiffness: 150, damping: 15, mass: 0.1 });
+  const y = useSpring(0, { stiffness: 150, damping: 15, mass: 0.1 });
+
+  const handleMouseMove = (e) => {
+    const { clientX, clientY } = e;
+    const { height, width, left, top } = ref.current.getBoundingClientRect();
+    x.set((clientX - (left + width / 2)) * 0.3);
+    y.set((clientY - (top + height / 2)) * 0.3);
+  };
+
+  return (
+    <motion.div
+      style={{ x, y }}
+      ref={ref}
+      className={className}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export default function Footer({ curveColor = COLOR_ABOVE }) {
+  const container = useRef(null);
+
+  const { scrollYProgress } = useScroll({
+    target: container,
+    offset: ["start end", "end end"],
+  });
+
+  // Kedalaman lengkungan: 100 (paling melengkung) turun ke 0 (lurus) saat di-scroll
+  const rawDepth = useTransform(scrollYProgress, [0, 1], [100, 0]);
+
+  const depth = useSpring(rawDepth, {
+    stiffness: 100,
+    damping: 30,
+  });
+
+  // Bentuk terang (warna section di atas) yang tepi bawahnya MENGGEMBUNG KE BAWAH.
+  // Ujung kiri/kanan di y=0, titik kontrol di y = depth * 2,
+  // sehingga bagian tengah kurva turun sedalam `depth` px.
+  const pathD = useTransform(
+    depth,
+    (d) => `M0 0 L100 0 Q50 ${d * 2} 0 0 Z`
+  );
+
+  const y = useTransform(scrollYProgress, [0, 1], [-300, 0]);
+
+  // Catatan: `isolate` di <footer> mengurung z-index di dalam footer (lengkungan z-30,
+  // konten z-20), supaya tidak menimpa menu hamburger dan lapisan gelapnya.
+  return (
+    <footer
+      id="contact"
+      ref={container}
+      className="relative isolate overflow-hidden bg-[#1C1D20] text-white"
+    >
+      {/* LENGKUNGAN DI BAGIAN ATAS FOOTER (di atas konten, supaya konten "keluar" dari baliknya) */}
+      <div className="pointer-events-none absolute left-0 top-0 z-30 h-[100px] w-full">
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="h-full w-full"
+        >
+          <motion.path fill={curveColor} d={pathD} />
+        </svg>
+      </div>
+
+      {/* KONTEN UTAMA FOOTER */}
+      <motion.div
+        style={{ y }}
+        className="max-w-[1400px] mx-auto px-5 py-16 md:px-[6vw] md:py-24 min-h-svh md:min-h-screen flex flex-col justify-between relative z-20"
+      >
+        <div className="pt-10 md:pt-20">
+          <div className="flex items-center gap-4 md:gap-6 mb-8 md:mb-12">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-neutral-700 bg-[#9ea3a3] md:h-20 md:w-20">
+              <Image
+                src={site.avatar}
+                alt={site.name}
+                fill
+                sizes="80px"
+                className="object-cover"
+                style={{ objectPosition: site.avatarPosition }}
+              />
+            </div>
+            <h2 className="text-[clamp(2.25rem,10vw,8rem)] leading-[0.9] font-light">
+              Let&apos;s work <br /> together
+            </h2>
+          </div>
+
+          <div className="h-px w-full bg-neutral-800 mb-8 md:mb-12" />
+
+          <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:gap-4">
+            <Magnetic className="w-full md:w-auto">
+              <a
+                href={`mailto:${EMAIL}`}
+                className="group relative overflow-hidden px-6 py-4 text-center text-base md:px-10 md:py-6 md:text-lg border border-neutral-700 rounded-full block transition-all duration-500"
+              >
+                <span className="relative z-10 group-hover:text-white transition-colors duration-500">
+                  {EMAIL}
+                </span>
+                <div className="absolute inset-0 bg-[#455CE9] translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
+              </a>
+            </Magnetic>
+            <Magnetic className="w-full md:w-auto">
+              <a
+                href={`https://wa.me/${site.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative overflow-hidden px-6 py-4 text-center text-base md:px-10 md:py-6 md:text-lg border border-neutral-700 rounded-full block transition-all duration-500"
+              >
+                <span className="relative z-10 group-hover:text-white transition-colors duration-500">
+                  {site.phone}
+                </span>
+                <div className="absolute inset-0 bg-[#455CE9] translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
+              </a>
+            </Magnetic>
+          </div>
+        </div>
+
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-10 text-sm text-neutral-500 uppercase tracking-widest pt-12 md:pt-20">
+          <div className="flex gap-10">
+            {site.socials.map((social) => (
+              <Magnetic key={social.label}>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  {social.label}
+                </a>
+              </Magnetic>
+            ))}
+          </div>
+          <div className="md:text-right">
+            <p className="opacity-40 mb-1">© 2026 EDITION</p>
+            <p className="text-white font-medium uppercase">
+              Raihan Ramadhan
+            </p>
+          </div>
+        </div>
+      </motion.div>
+    </footer>
+  );
+}
+===== components/Hero.jsx =====
+"use client";
+
+import Image from "next/image";
+import {
+  motion,
+  useScroll,
+  useVelocity,
+  useAnimationFrame,
+  useSpring,
+} from "framer-motion";
+import { useRef, useEffect } from "react";
+import LocationPill from "@/components/LocationPill";
+
+/*
+  RESPONSIF
+  - Desktop (md ke atas): pil lokasi di kiri, teks "Designer & Developer" di kanan atas.
+  - Mobile: teks pindah ke kiri bawah (dengan panah), pil lokasi diganti ikon globe
+    di kanan bawah, nama berjalan naik di atas keduanya, foto dibuat lebih lebar.
+  Lebar foto di mobile diatur di className <Image>: "w-[125vw]".
+  Makin besar angkanya, wajah makin dekat. Di desktop tetap 640px.
+*/
+
+export default function Hero() {
+  const container = useRef(null);
+  const slider = useRef(null);
+  const imageRef = useRef(null);
+
+  // ==========================================
+  // MARQUEE
+  // ==========================================
+  const x = useRef(0);
+  const direction = useRef(-1);
+
+  // ==========================================
+  // PHOTO POSITION
+  // ==========================================
+  const imageY = useRef(96);
+  const targetImageY = useRef(96);
+
+  // ==========================================
+  // SCROLL VELOCITY
+  // ==========================================
+  const { scrollY } = useScroll();
+
+  const scrollVelocity = useVelocity(scrollY);
+
+  const smoothVelocity = useSpring(scrollVelocity, {
+    stiffness: 1000,
+    damping: 100,
+  });
+
+  // ==========================================
+  // SCROLL LISTENER
+  // ==========================================
+  useEffect(() => {
+    const unsubscribe = smoothVelocity.on("change", (v) => {
+      // Arah marquee mengikuti arah scroll
+      if (v > 0) direction.current = 1;
+      if (v < 0) direction.current = -1;
+
+      // Scroll turun -> foto turun, scroll naik -> foto naik.
+      // 0.055 = seberapa sensitif foto terhadap kecepatan scroll.
+      const movement = v * 0.055;
+
+      targetImageY.current = Math.max(20, Math.min(180, 96 + movement));
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [smoothVelocity]);
+
+  // ==========================================
+  // ANIMATION LOOP
+  // ==========================================
+  useAnimationFrame(() => {
+    // Marquee
+    const baseSpeed = 0.008;
+    const velocityFactor = Math.abs(smoothVelocity.get()) * 0.00008;
+    const moveBy = direction.current * (baseSpeed + velocityFactor);
+
+    x.current += moveBy;
+
+    if (x.current <= -50) {
+      x.current = 0;
+    } else if (x.current > 0) {
+      x.current = -50;
+    }
+
+    if (slider.current) {
+      slider.current.style.transform = `translateX(${x.current}%)`;
+    }
+
+    // Foto: semakin kecil angka 0.08, semakin lembut gerakannya
+    imageY.current += (targetImageY.current - imageY.current) * 0.08;
+
+    if (imageRef.current) {
+      imageRef.current.style.transform = `
+        translate3d(0, ${imageY.current}px, 0)
+        scale(1.08)
+      `;
+    }
+  });
+
+  return (
+    <section
+      ref={container}
+      className="relative h-svh w-full overflow-hidden bg-[#9ea3a3] md:h-screen"
+    >
+      {/* ===== LOKASI (desktop saja) ===== */}
+      <div className="absolute left-[-65px] top-[45%] z-30 hidden md:block">
+        <LocationPill />
+      </div>
+
+      {/* ===== FOTO ===== */}
+      <div className="pointer-events-none absolute inset-0 flex items-end justify-center">
+        <div
+          ref={imageRef}
+          className="relative will-change-transform"
+          style={{ transform: "translate3d(0, 96px, 0) scale(1.08)" }}
+        >
+          <Image
+            src="/herofix.png"
+            alt="Raihan Ramadhan"
+            width={640}
+            height={10000}
+            priority
+            className="w-[125vw] max-w-none object-contain md:w-[640px]"
+          />
+        </div>
+      </div>
+
+      {/* ===== TEKS "DESIGNER & DEVELOPER" =====
+          Mobile: kiri bawah. Desktop: kanan atas. */}
+      <div className="absolute bottom-8 left-5 z-30 md:bottom-auto md:left-auto md:right-[6vw] md:top-[35%]">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
+          className="flex flex-col gap-4 text-white antialiased md:gap-8"
+        >
+          {/* Panah */}
+          <svg
+            className="h-6 w-6 md:h-8 md:w-8"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M7 17L17 7M17 7H7M17 7V17"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          {/* Judul: dua baris di mobile, satu baris di desktop */}
+          <p className="text-[clamp(1.15rem,5vw,1.5rem)] font-normal leading-[1.15] tracking-[-0.01em] md:text-[48px] md:leading-[1.05]">
+            Designer &amp;<br className="md:hidden" /> Developer
+          </p>
+        </motion.div>
+      </div>
+
+      {/* ===== IKON GLOBE (mobile saja) ===== */}
+      <div className="absolute bottom-8 right-5 z-30 text-white md:hidden" aria-hidden="true">
+        <svg
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+        >
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4" ry="9.5" />
+          <path d="M2.5 12h19M4 7h16M4 17h16" />
+        </svg>
+      </div>
+
+      {/* ===== NAMA BERJALAN =====
+          Mobile: naik di atas teks bawah. Desktop: menempel di bawah. */}
+      <div className="absolute bottom-[24svh] z-20 w-full overflow-hidden md:bottom-[5vh]">
+        <div ref={slider} className="flex w-max will-change-transform">
+          {[...Array(8)].map((_, i) => (
+            <span
+              key={i}
+              className="mr-[4vw] whitespace-nowrap text-[28vw] font-light leading-none text-white md:text-[15vw]"
+            >
+              Raihan Ramadhan —
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ===== SCROLL (desktop saja) ===== */}
+      <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-xs text-neutral-600 md:block">
+        ↓ Scroll
+      </div>
+    </section>
+  );
+}
+===== components/HorizontalWork.jsx =====
+"use client";
+
+import { motion, useTransform, useScroll } from "framer-motion";
+import { useRef } from "react";
+import ProjectSlide from "./ProjectSlide";
+
+const projects = [
+  { id: "01", title: "FABRIC™", category: "Brand Identity", src: "/project1.png" },
+  { id: "02", title: "AANSTEKELIJK", category: "Interaction", src: "/project2.png" },
+  { id: "03", title: "BASE CREATE", category: "Web Design", src: "/project3.png" },
+  { id: "04", title: "AVRO", category: "Development", src: "/project4.png" },
+];
+
+export default function HorizontalWork() {
+  const targetRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: targetRef });
+
+  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-75%"]);
+
+  const curvePath = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.8, 1],
+    [
+      "M0 0 Q50 0 100 0 V100 H0 Z",
+      "M0 0 Q50 150 100 0 V100 H0 Z",
+      "M0 0 Q50 150 100 0 V100 H0 Z",
+      "M0 0 Q50 0 100 0 V100 H0 Z"
+    ]
+  );
+
+  return (
+    <section ref={targetRef} className="relative h-[400vh] bg-[#0f0f0f]">
+      {/* CURVED MASK TOP */}
+      <div className="sticky top-0 z-50 w-full h-[150px] pointer-events-none">
+        <svg className="w-full h-full fill-[#f1f1f1]">
+          <motion.path d={curvePath} /> 
+        </svg>
+      </div>
+
+      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+        <motion.div style={{ x }} className="flex">
+          {projects.map((project, index) => (
+            <ProjectSlide 
+              key={index} 
+              project={project} 
+              index={index} 
+              progress={scrollYProgress} 
+            />
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+===== components/Intro.jsx =====
+  "use client";
+  import { motion } from "framer-motion";
+  import { useEffect, useState } from "react";
+
+  const greetings = ["• Hello", "• Bonjour", "• Ciao", "• Olá", "• 안녕하세요", "• Kon'nichiwa", "• Nǐ hǎo", "• Annyeong", "• Hallo"];
+
+  export default function Intro({ onFinish }) {
+    const [index, setIndex] = useState(0);
+    // Inisialisasi dengan 0 agar tidak error/merah saat Server-Side Rendering
+    const [dimension, setDimension] = useState({ width: 0, height: 0 });
+
+    useEffect(() => {
+      // Fungsi resize untuk mengambil ukuran layar yang valid
+      const resize = () => {
+        setDimension({ width: window.innerWidth, height: window.innerHeight });
+      };
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      if (index < greetings.length - 1) {
+        const delay = index === 0 || index === greetings.length - 2 ? 1000 : 150;
+        const timeout = setTimeout(() => setIndex(i => i + 1), delay);
+        return () => clearTimeout(timeout);
+      } else {
+        const timeout = setTimeout(() => onFinish(), 1000);
+        return () => clearTimeout(timeout);
+      }
+    }, [index, onFinish]);
+
+    // Path awal: Dasar melengkung ke bawah (cembung)
+    const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${dimension.height} Q${dimension.width / 2} ${dimension.height + 300} 0 ${dimension.height} L0 0`;
+    
+    // Path akhir: Dasar melengkung ke ATAS (cekung) untuk efek elastis saat naik
+    const targetPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${dimension.height} Q${dimension.width / 2} ${dimension.height} 0 ${dimension.height} L0 0`;
+
+    return (
+      <motion.div
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1C1D20]"
+        exit={{ y: "-100vh" }}
+        transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
+      >
+        {/* Hanya render jika dimensi sudah terdeteksi untuk menghindari error path */}
+        {dimension.width > 0 && (
+          <>
+            <motion.h1
+              key={index}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -80 }}
+              transition={{ duration: 0.5, ease: [0.33, 1, 0.68, 1] }}
+              className="text-white text-7xl font-medium z-[110] pointer-events-none"
+            >
+              {greetings[index]}
+            </motion.h1>
+
+            <svg className="absolute top-0 w-full h-[calc(100%+300px)] pointer-events-none">
+              <motion.path
+                initial={{ d: initialPath }}
+                exit={{ d: targetPath }}
+                transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
+                fill="#1C1D20"
+              />
+            </svg>
+          </>
+        )}
+      </motion.div>
+    );
+  }
+===== components/LocationPill.jsx =====
+"use client";
+
+import { motion } from "framer-motion";
+import Image from "next/image";
+
+export default function LocationPill() {
+  return (
+    <div className="relative -top-4">
+      <div
+        className="
+          flex items-center gap-10
+          bg-[#272b2c]
+          text-white
+          pl-24 pr-12
+          py-4
+          rounded-full
+          shadow-2xl
+        "
+      >
+        {/* TEXT */}
+        <div className="text-[18px] leading-tight font-medium">
+          Located <br />
+          in <br />
+          <span className="font-normal">Indonesia</span>
+        </div>
+
+        {/* GLOBE CONTAINER */}
+        <div
+          className="
+            w-20 h-20
+            bg-[#9ea3a3]
+            rounded-full
+            flex items-center justify-center
+            shrink-0
+            overflow-hidden 
+            relative
+          "
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{
+              repeat: Infinity,
+              duration: 12, // Diperlambat sedikit agar lebih elegan
+              ease: "linear",
+            }}
+            className="relative w-full h-full"
+          >
+            <Image
+              src="/bumi.png"
+              alt="Bumi"
+              fill
+              className="object-cover p-1" // p-1 memberikan sedikit border agar tidak terlalu mepet
+              priority
+            />
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}
+===== components/Magnetic.jsx =====
+"use client";
+
+import { useRef } from "react";
+import { motion, useSpring } from "framer-motion";
+
+/**
+ * Membungkus elemen apa pun supaya "tertarik" ke arah kursor saat di-hover.
+ * `strength` = seberapa jauh elemen bergeser (0.2 halus, 0.5 kuat).
+ */
+export default function Magnetic({ children, strength = 0.35, className }) {
+  const ref = useRef(null);
+  const x = useSpring(0, { stiffness: 150, damping: 15, mass: 0.1 });
+  const y = useSpring(0, { stiffness: 150, damping: 15, mass: 0.1 });
+
+  const handleMouseMove = (e) => {
+    if (!ref.current) return;
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    x.set((e.clientX - (left + width / 2)) * strength);
+    y.set((e.clientY - (top + height / 2)) * strength);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ x, y }}
+      className={className}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      {children}
+    </motion.div>
+  );
+}
+===== components/NavMenu.jsx =====
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { TransitionLink as Link } from "./PageTransition";
+import { motion } from "framer-motion";
+import Magnetic from "@/components/Magnetic";
+import { site } from "@/data/site";
+import { useScrollLock } from "./SmoothScroll";
+
+const navLinks = [
+  { title: "Home", href: "/" },
+  { title: "Work", href: "/work" },
+  { title: "About", href: "/about" },
+  { title: "Contact", href: "/contact" },
+];
+
+export default function NavMenu({ setIsActive }) {
+  const [windowHeight, setWindowHeight] = useState(0);
+
+  // Menu ini hanya dirender saat terbuka, jadi scroll terkunci selama menu tampil
+  useScrollLock(true);
+
+  useEffect(() => {
+    const setHeight = () => setWindowHeight(window.innerHeight);
+    setHeight();
+    window.addEventListener("resize", setHeight);
+    
+    // Lock scroll agar tidak nabrak konten belakang saat terbuka
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      window.removeEventListener("resize", setHeight);
+      document.body.style.overflow = "auto";
+    };
+  }, []);
+
+  const createPath = (x) => `
+    M 100 0
+    L 100 ${windowHeight}
+    Q ${x} ${windowHeight / 2} 100 0
+  `;
+
+  const curveAnim = {
+    initial: { d: createPath(-100) },
+    enter: {
+      d: createPath(100),
+      transition: { duration: 1, ease: [0.76, 0, 0.24, 1] },
+    },
+    exit: {
+      d: createPath(-100),
+      transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] },
+    },
+  };
+
+  if (!windowHeight) return null;
+
+  return (
+    <>
+      {/* OVERLAY: Membuat layar belakang menggelap halus */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.5, ease: "linear" }}
+        onClick={() => setIsActive(false)}
+        className="fixed inset-0 z-[90] bg-black/40 backdrop-blur-[2px]"
+      />
+
+      {/* NAV MENU PANEL */}
+      <motion.div
+        initial={{ x: "calc(100% + 100px)" }}
+        animate={{ x: "0%" }}
+        exit={{ x: "calc(100% + 100px)" }}
+        transition={{ 
+          duration: 0.8, 
+          ease: [0.76, 0, 0.24, 1] // Easing Dennis Snellenberg (Slow-Fast-Slow)
+        }}
+        className="fixed right-0 top-0 z-[100] h-dvh w-full max-w-[600px] bg-[#1C1D20] text-white shadow-2xl"
+      >
+        <div className="flex h-full flex-col p-8 pt-24 md:p-24 md:pt-28">
+          <div className="flex flex-col gap-10">
+            <p className="border-b border-gray-700 pb-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+              Navigation
+            </p>
+            <div className="flex flex-col gap-2">
+              {navLinks.map((link, i) => (
+                <NavLink
+                  key={link.title}
+                  title={link.title}
+                  href={link.href}
+                  index={i}
+                  onClick={() => setIsActive(false)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* SOCIALS: tepat di bawah link menu */}
+          <div className="mt-12 md:mt-16">
+            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+              Socials
+            </p>
+            <div className="flex flex-wrap gap-x-8 gap-y-3 text-[13px]">
+              {site.socials.map((social) => (
+                <Magnetic key={social.label} strength={0.3}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative inline-block text-white transition-transform duration-300 ease-out hover:-translate-y-0.5 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:after:scale-x-100"
+                  >
+                    {social.label}
+                  </a>
+                </Magnetic>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* SVG CURVE */}
+        <svg
+          className="pointer-events-none absolute top-0 -left-[99px]"
+          width="100"
+          height={windowHeight}
+          viewBox={`0 0 100 ${windowHeight}`}
+          preserveAspectRatio="none"
+        >
+          <motion.path
+            variants={curveAnim}
+            initial="initial"
+            animate="enter"
+            exit="exit"
+            fill="#1C1D20"
+          />
+        </svg>
+      </motion.div>
+    </>
+  );
+}
+
+function NavLink({ title, href, index, onClick }) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <Link href={href} label={title} onClick={onClick} className="block">
+      <motion.div
+        className="group relative flex h-[64px] cursor-pointer md:h-[80px] items-center"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        initial={{ x: 80, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: 80, opacity: 0 }}
+        transition={{
+          delay: 0.1 + index * 0.05,
+          duration: 0.5,
+          ease: [0.76, 0, 0.24, 1],
+        }}
+      >
+        <motion.div
+          animate={{ scale: hovered ? 1 : 0 }}
+          transition={{ type: "spring", stiffness: 350, damping: 20 }}
+          className="absolute -left-10 h-2.5 w-2.5 rounded-full bg-white"
+        />
+        <motion.div
+          animate={{ x: hovered ? 25 : 0 }}
+          transition={{ type: "spring", stiffness: 150, damping: 15 }}
+          className="text-5xl font-light md:text-7xl"
+        >
+          <span className="transition-all duration-500 group-hover:italic">
+            {title}
+          </span>
+        </motion.div>
+      </motion.div>
+    </Link>
+  );
+}
+===== components/Navbar.jsx =====
+"use client";
+
+import { motion, useMotionValue, useSpring, AnimatePresence, useScroll } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { TransitionLink as Link } from "./PageTransition";
+import NavMenu from "./NavMenu";
+
+const menuItems = [
+  { label: "Home", href: "/" },
+  { label: "Work", href: "/work" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" }
+];
+
+export default function Navbar({ dark = false }) {
+  // dark = true untuk halaman berlatar terang (teks jadi gelap)
+  const tone = dark ? "text-[#1C1D20]" : "text-white";
+  const dotTone = dark ? "bg-[#1C1D20]" : "bg-white";
+
+  const [active, setActive] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const { scrollY } = useScroll();
+
+  useEffect(() => {
+    return scrollY.on("change", (latest) => setIsScrolled(latest > 100));
+  }, [scrollY]);
+
+  return (
+    <>
+      <AnimatePresence mode="wait">
+        {!isScrolled && !isOpen && (
+          <motion.nav
+            key="full-nav"
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed top-0 left-0 w-full z-50 px-5 py-6 md:px-[6vw] md:py-10 flex justify-between items-center pointer-events-auto"
+          >
+            {/* LOGO SECTION */}
+            <div className="md:translate-y-3">
+              <Link href="/" label="Home">
+                <MagneticLogo tone={tone} />
+              </Link>
+            </div>
+
+            {/* NAV LINKS */}
+            <div className="hidden gap-12 translate-y-5 md:flex">
+              {menuItems.slice(1).map((item) => (
+                <Link key={item.label} href={item.href} label={item.label}>
+                  <MagneticItem label={item.label} active={active} setActive={setActive} tone={tone} dotTone={dotTone}>
+                    {item.label}
+                  </MagneticItem>
+                </Link>
+              ))}
+            </div>
+
+            {/* MOBILE: satu tombol "Menu" menggantikan tiga link */}
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              aria-label="Buka menu"
+              className={`flex items-center gap-2 text-base font-medium md:hidden ${tone}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${dotTone}`} />
+              Menu
+            </button>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+
+      {/* BUBBLE MENU TOGGLE */}
+      <AnimatePresence>
+        {(isScrolled || isOpen) && (
+          <motion.div
+            key="bubble-container"
+            className="fixed top-0 right-0 z-[9999] pointer-events-auto"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            exit={{
+              scale: 0,
+              transition: { duration: 0.5, ease: [0.76, 0, 0.24, 1] }
+            }}
+            transition={{ type: "spring", stiffness: 150, damping: 20, mass: 0.8 }}
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            <BubbleMenu isOpen={isOpen} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence mode="wait">
+        {isOpen && <NavMenu setIsActive={setIsOpen} />}
+      </AnimatePresence>
+    </>
+  );
+}
+
+/* ---------- MAGNETIC LOGO ---------- */
+function MagneticLogo({ tone }) {
+  const ref = useRef(null);
+  const [hover, setHover] = useState(false);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 280, damping: 22 });
+  const springY = useSpring(y, { stiffness: 280, damping: 22 });
+
+  const move = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    x.set((e.clientX - (r.left + r.width / 2)) * 0.7);
+    y.set((e.clientY - (r.top + r.height / 2)) * 0.7);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={move}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => {
+        x.set(0);
+        y.set(0);
+        setHover(false);
+      }}
+      style={{ x: springX, y: springY }}
+      className="relative inline-block cursor-pointer h-[1.5em]"
+    >
+      <span className="opacity-0 whitespace-nowrap text-lg font-medium px-2">
+        © Raihan Ramadhan
+      </span>
+
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={hover ? "hover" : "default"}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.3 }}
+          className={`absolute left-0 top-0 ${tone} text-lg font-medium whitespace-nowrap px-2`}
+        >
+          {hover ? "© Raihan Ramadhan" : "© Code By Raihan"}
+        </motion.span>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+/* ---------- BUBBLE MENU ---------- */
+function BubbleMenu({ isOpen }) {
+  const [hovered, setHovered] = useState(false);
+  const ref = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 150, damping: 20, mass: 0.1 });
+  const springY = useSpring(y, { stiffness: 150, damping: 20, mass: 0.1 });
+
+  const handleMouseMove = (e) => {
+    const { clientX, clientY } = e;
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    x.set((clientX - (left + width / 2)) * 0.5);
+    y.set((clientY - (top + height / 2)) * 0.5);
+  };
+
+  return (
+    <div
+      className="relative p-4 md:p-10 flex items-center justify-center"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => {
+        x.set(0);
+        y.set(0);
+        setHovered(false);
+      }}
+      onMouseEnter={() => setHovered(true)}
+    >
+      <motion.div
+        ref={ref}
+        style={{ x: springX, y: springY }}
+        className="relative w-16 h-16 md:w-24 md:h-24 bg-[#1C1D20] rounded-full flex items-center justify-center overflow-hidden shadow-2xl border border-white/10 cursor-pointer"
+      >
+        <motion.div
+          animate={{ scale: hovered ? 1.1 : 1 }}
+          className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"
+        >
+          <motion.div
+            initial={{ y: "100%" }}
+            animate={{ y: (hovered || isOpen) ? "0%" : "100%" }}
+            transition={{ duration: 0.4, ease: [0.76, 0, 0.24, 1] }}
+            className="absolute inset-0 bg-[#455CE9]"
+          />
+
+          <div className="relative z-10 flex flex-col gap-[6px]">
+            <motion.div
+              animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 4 : 0 }}
+              className="w-6 md:w-8 h-[2px] bg-white"
+            />
+
+            <motion.div
+              animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -4 : 0 }}
+              className="w-6 md:w-8 h-[2px] bg-white"
+            />
+          </div>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ---------- MAGNETIC ITEM ---------- */
+function MagneticItem({ children, active, setActive, label, tone, dotTone }) {
+  const ref = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 350, damping: 22 });
+  const springY = useSpring(y, { stiffness: 350, damping: 22 });
+
+  const move = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    x.set((e.clientX - (r.left + r.width / 2)) * 0.3);
+    y.set((e.clientY - (r.top + r.height / 2)) * 0.3);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={move}
+      onMouseEnter={() => setActive(label)}
+      onMouseLeave={() => {
+        x.set(0);
+        y.set(0);
+        setActive(null);
+      }}
+      style={{ x: springX, y: springY }}
+      className="relative cursor-pointer px-2"
+    >
+      <span className={`${tone} text-lg font-medium block`}>
+        {children}
+      </span>
+
+      <AnimatePresence>
+        {active === label && (
+          <motion.span
+            layoutId="dot"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            className={`absolute left-1/2 -bottom-4 w-1.5 h-1.5 ${dotTone} rounded-full`}
+            style={{ translateX: "-50%" }}
+          />
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+===== components/PageTransition.jsx =====
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  animate,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+} from "framer-motion";
+import { useScrollLock } from "@/components/SmoothScroll";
+
+/**
+ * Transisi antar halaman (satu overlay global, dipasang sekali di layout.js).
+ *
+ * Urutan saat pindah halaman:
+ *   1. Panel gelap NAIK dari bawah (tepi atasnya melengkung ke atas) sampai menutupi layar.
+ *   2. Setelah layar penuh, label halaman ("Work", "About", "Home") muncul di tengah.
+ *   3. Router pindah ke halaman baru (di balik panel).
+ *   4. Panel naik KELUAR lewat atas (tepi bawahnya melengkung ke bawah), halaman baru terbuka.
+ *
+ * Bentuk panel: lengkung atas (15vh) + badan (100vh) + lengkung bawah (15vh) = 130vh.
+ * Posisinya dinyatakan dalam persen dari tinggi panel itu sendiri (130vh):
+ *   BELOW = 100vh / 130vh          -> panel persis di bawah layar (tidak terlihat)
+ *   COVER = -15vh  / 130vh         -> badan panel menutupi seluruh layar
+ *   ABOVE = -100%                  -> panel sudah keluar lewat atas
+ */
+
+const easing = [0.76, 0, 0.24, 1];
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const BELOW = 76.923;
+const COVER = -11.538;
+const ABOVE = -100;
+
+const COLOR = "#1C1D20";
+
+const LABELS = { work: "Work", about: "About", contact: "Contact" };
+
+// Label default dari path: "/" -> Home, "/work" -> Work, "/work/abc" -> Work.
+export function labelFor(pathname = "/") {
+  const first = pathname.split("/").filter(Boolean)[0];
+  if (!first) return "Home";
+  return LABELS[first] ?? first.charAt(0).toUpperCase() + first.slice(1);
+}
+
+const PageTransitionContext = createContext({
+  navigate: () => {},
+  covered: false, // true selama layar tertutup panel
+  introDone: true, // true kalau sapaan "Hello" di beranda sudah pernah diputar
+  setIntroDone: () => {},
+});
+
+export const usePageTransition = () => useContext(PageTransitionContext);
+
+export function PageTransitionProvider({ children }) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  // Dibekukan saat pertama render: membuka langsung halaman selain beranda
+  // (misalnya refresh di /work) berarti layar sudah tertutup sejak awal.
+  const [startsCovered] = useState(pathname !== "/");
+
+  const y = useMotionValue(startsCovered ? COVER : BELOW);
+  const transform = useMotionTemplate`translateY(${y}%)`;
+
+  const [label, setLabel] = useState(labelFor(pathname));
+  const [showLabel, setShowLabel] = useState(startsCovered);
+  const [covered, setCovered] = useState(startsCovered);
+  const [busy, setBusy] = useState(startsCovered);
+
+  // Kunci scroll (Lenis) selama layar tertutup panel transisi
+  useScrollLock(busy);
+  // Kalau situs pertama kali dibuka di halaman selain beranda, sapaan "Hello" dilewati.
+  const [introDone, setIntroDone] = useState(startsCovered);
+
+  const busyRef = useRef(startsCovered);
+  const arrivalResolver = useRef(null);
+
+  // Halaman baru sudah tampil -> beri tahu navigate() supaya lanjut membuka panel.
+  useEffect(() => {
+    arrivalResolver.current?.();
+    arrivalResolver.current = null;
+  }, [pathname]);
+
+  // Panel keluar lewat atas, lalu direset ke bawah layar untuk transisi berikutnya.
+  const reveal = useCallback(async () => {
+    setCovered(false);
+    setShowLabel(false);
+    await animate(y, ABOVE, { duration: 0.9, ease: easing });
+    y.set(BELOW);
+    setBusy(false);
+    busyRef.current = false;
+  }, [y]);
+
+  const navigate = useCallback(
+    async (href, nextLabel) => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      setBusy(true);
+      setLabel(nextLabel);
+      setCovered(true);
+
+      // 1. Panel naik sampai menutupi layar
+      await animate(y, COVER, { duration: 0.9, ease: easing });
+
+      // 2. Baru sekarang label muncul
+      setShowLabel(true);
+      await wait(700);
+
+      // 3. Pindah halaman, lalu tunggu sampai halaman baru benar-benar ter-render
+      const arrived = new Promise((resolve) => {
+        arrivalResolver.current = resolve;
+      });
+      router.push(href);
+      await Promise.race([arrived, wait(4000)]);
+      await wait(150);
+
+      // 4. Panel keluar
+      await reveal();
+    },
+    [router, y, reveal]
+  );
+
+  // Buka langsung halaman selain beranda: tahan label sebentar, lalu panel keluar.
+  useEffect(() => {
+    if (!startsCovered) return;
+    let cancelled = false;
+    (async () => {
+      await wait(1000);
+      if (!cancelled) await reveal();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [startsCovered, reveal]);
+
+  const value = useMemo(
+    () => ({ navigate, covered, introDone, setIntroDone }),
+    [navigate, covered, introDone]
+  );
+
+  return (
+    <PageTransitionContext.Provider value={value}>
+      {children}
+
+      {/* OVERLAY TRANSISI */}
+      <motion.div
+        aria-hidden={!busy}
+        style={{ transform }}
+        className={`fixed left-0 top-0 z-[10000] h-[130vh] w-full will-change-transform ${
+          busy ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
+        {/* Lengkung atas: menggembung ke atas */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="block h-[15vh] w-full"
+          aria-hidden="true"
+        >
+          <path d="M0 100 Q50 -100 100 100 Z" fill={COLOR} />
+        </svg>
+
+        {/* Badan panel + label */}
+        <div
+          className="relative -mt-px flex h-screen items-center justify-center"
+          style={{ backgroundColor: COLOR }}
+        >
+          <motion.div
+            animate={{ opacity: showLabel ? 1 : 0, y: showLabel ? 0 : 20 }}
+            transition={{ duration: 0.5, ease: easing }}
+            className="flex items-center gap-4 text-white"
+            role="status"
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-white" />
+            <span className="text-4xl font-light md:text-6xl">{label}</span>
+          </motion.div>
+        </div>
+
+        {/* Lengkung bawah: menggembung ke bawah */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="-mt-px block h-[15vh] w-full"
+          aria-hidden="true"
+        >
+          <path d="M0 0 Q50 200 100 0 Z" fill={COLOR} />
+        </svg>
+      </motion.div>
+    </PageTransitionContext.Provider>
+  );
+}
+
+/**
+ * Pengganti <Link> yang memutar transisi saat pindah ke halaman LAIN.
+ * Link ke bagian di halaman yang sama (misalnya "/#about" saat sudah di beranda)
+ * dibiarkan memakai perilaku bawaan Next (scroll biasa).
+ */
+export function TransitionLink({ href, label, onClick, children, ...props }) {
+  const { navigate } = usePageTransition();
+
+  const handleClick = (event) => {
+    onClick?.(event);
+    if (event.defaultPrevented) return;
+
+    // Biarkan klik dengan tombol modifier (buka tab baru, dll.) berjalan normal
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+
+    const target = new URL(href, window.location.origin);
+    if (target.pathname === window.location.pathname) return;
+
+    event.preventDefault();
+    navigate(href, label ?? labelFor(target.pathname));
+  };
+
+  return (
+    <Link href={href} onClick={handleClick} {...props}>
+      {children}
+    </Link>
+  );
+}
+===== components/ProjectModal.jsx =====
+"use client";
+
+import { useEffect } from "react";
+import Image from "next/image";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+
+const easing = [0.76, 0, 0.24, 1];
+
+/**
+ * Preview project yang mengikuti kursor (desktop saja).
+ *
+ * Props:
+ *  - projects : array project ({ title, image, color })
+ *  - active   : true kalau preview harus tampil
+ *  - index    : index project yang sedang di-hover
+ *
+ * Komponen ini mendengarkan mouse sendiri, jadi induknya cukup mengatur
+ * `active` dan `index` saja.
+ */
+export default function ProjectModal({ projects, active, index }) {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  // Preview paling lambat, label "View" lebih cepat: gerakannya terasa berlapis.
+  const modalX = useSpring(mouseX, { stiffness: 180, damping: 24, mass: 0.5 });
+  const modalY = useSpring(mouseY, { stiffness: 180, damping: 24, mass: 0.5 });
+  const cursorX = useSpring(mouseX, { stiffness: 320, damping: 28, mass: 0.3 });
+  const cursorY = useSpring(mouseY, { stiffness: 320, damping: 28, mass: 0.3 });
+
+  useEffect(() => {
+    const handleMove = (e) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
+    };
+    window.addEventListener("mousemove", handleMove);
+    return () => window.removeEventListener("mousemove", handleMove);
+  }, [mouseX, mouseY]);
+
+  // Saat preview baru muncul, langsung loncat ke posisi kursor
+  // supaya tidak "terbang" dari pojok kiri atas.
+  useEffect(() => {
+    if (!active) return;
+    modalX.jump(mouseX.get());
+    modalY.jump(mouseY.get());
+    cursorX.jump(mouseX.get());
+    cursorY.jump(mouseY.get());
+  }, [active, mouseX, mouseY, modalX, modalY, cursorX, cursorY]);
+
+  const safeIndex = Math.min(index, Math.max(projects.length - 1, 0));
+
+  return (
+    <>
+      {/* PREVIEW */}
+      <motion.div
+        style={{ left: modalX, top: modalY }}
+        initial={{ scale: 0, x: "-50%", y: "-50%" }}
+        animate={{ scale: active ? 1 : 0, x: "-50%", y: "-50%" }}
+        transition={{ duration: 0.4, ease: easing }}
+        className="pointer-events-none fixed z-40 hidden h-[350px] w-[400px] overflow-hidden md:block"
+      >
+        {/* Semua gambar ditumpuk vertikal, lalu digeser sesuai index aktif */}
+        <motion.div
+          animate={{ y: `${-safeIndex * 100}%` }}
+          transition={{ duration: 0.6, ease: easing }}
+          className="h-full w-full"
+        >
+          {projects.map((project) => (
+            <div
+              key={project.slug ?? project.title}
+              className="flex h-full w-full items-center justify-center"
+              style={{ backgroundColor: project.color }}
+            >
+              <div className="relative h-[62%] w-[72%] overflow-hidden shadow-lg">
+                <Image
+                  src={project.image}
+                  alt={`Preview ${project.title}`}
+                  fill
+                  sizes="300px"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* LABEL "VIEW" DI KURSOR */}
+      <motion.div
+        style={{ left: cursorX, top: cursorY }}
+        initial={{ scale: 0, x: "-50%", y: "-50%" }}
+        animate={{ scale: active ? 1 : 0, x: "-50%", y: "-50%" }}
+        transition={{ duration: 0.4, ease: easing }}
+        className="pointer-events-none fixed z-50 hidden h-20 w-20 items-center justify-center rounded-full bg-[#455CE9] text-sm text-white md:flex"
+      >
+        View
+      </motion.div>
+    </>
+  );
+}
+===== components/ProjectSlide.jsx =====
+"use client";
+
+import { motion, useTransform } from "framer-motion";
+
+export default function ProjectSlide({ project, index, progress }) {
+  // Parallax: Setiap elemen punya kecepatan berbeda
+  const textX = useTransform(progress, [0, 1], [0, index * -150]); // Teks paling cepat
+  const imgX = useTransform(progress, [0, 1], [0, index * -50]);   // Gambar medium
+
+  return (
+    <div className="relative h-screen w-[100vw] flex items-center justify-center px-[10vw]">
+      <div className="relative w-full flex flex-col md:flex-row items-end gap-10">
+        
+        {/* NOMOR PROYEK (Background Layer) */}
+        <motion.span 
+          className="absolute -top-20 -left-10 text-[15vw] font-bold text-white/5 italic select-none"
+        >
+          {project.id}
+        </motion.span>
+
+        {/* GAMBAR UTAMA */}
+        <motion.div 
+          style={{ x: imgX }}
+          className="relative w-full h-[60vh] md:w-[45vw] overflow-hidden rounded-sm grayscale hover:grayscale-0 transition-all duration-700"
+        >
+          <img 
+            src={project.src} 
+            alt={project.title} 
+            className="w-full h-full object-cover scale-110" 
+          />
+        </motion.div>
+
+        {/* INFO PROYEK */}
+        <motion.div style={{ x: textX }} className="z-10 text-white">
+          <h2 className="text-[7vw] leading-none font-light mb-4 uppercase tracking-tighter">
+            {project.title}
+          </h2>
+          <p className="text-lg font-mono text-neutral-400 uppercase tracking-widest">
+            — {project.category}
+          </p>
+        </motion.div>
+
+      </div>
+    </div>
+  );
+}
+===== components/RecentWork.jsx =====
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { motion } from "framer-motion";
+import { TransitionLink as Link } from "./PageTransition";
+import Magnetic from "./Magnetic";
+import ProjectModal from "./ProjectModal";
+import { projects as allProjects } from "@/data/projects";
+
+const easing = [0.76, 0, 0.24, 1];
+
+// Project yang tampil di beranda, sesuai urutan di sini.
+// Isi dengan `slug` dari data/projects.js. Mau ganti? Tinggal ubah daftar ini.
+const featuredSlugs = [
+  "duta-semesta",
+  "agung-toyota-riau",
+  "kelas-menulis",
+  "metanoia-journal",
+];
+
+const featured = featuredSlugs
+  .map((slug) => allProjects.find((project) => project.slug === slug))
+  .filter(Boolean);
+
+// Prioritas link: `href` (halaman detail di portofolio ini) -> `url` (situs live,
+// dibuka di tab baru) -> kalau dua-duanya kosong, baris tidak bisa diklik.
+function ProjectLink({ project, children, ...props }) {
+  if (project.href) {
+    return (
+      <Link href={project.href} {...props}>
+        {children}
+      </Link>
+    );
+  }
+  if (project.url) {
+    return (
+      <a href={project.url} target="_blank" rel="noopener noreferrer" {...props}>
+        {children}
+      </a>
+    );
+  }
+  return <div {...props}>{children}</div>;
+}
+
+export default function RecentWork() {
+  const [modal, setModal] = useState({ active: false, index: 0 });
+
+  const activate = (index) => setModal({ active: true, index });
+  const deactivate = () => setModal((m) => ({ ...m, active: false }));
+
+  return (
+    <section
+      id="selected-work"
+      className="relative w-full bg-white px-5 pb-20 pt-16 text-[#1C1D20] md:px-[6vw] md:pb-40 md:pt-28"
+    >
+      <div className="mx-auto max-w-[1600px]">
+
+        {/* LABEL */}
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.8, ease: easing }}
+          className="mb-8 text-[11px] uppercase tracking-[0.25em] text-neutral-500 md:mb-12 md:text-xs"
+        >
+          Recent work
+        </motion.p>
+
+        {/* DAFTAR PROJECT
+            Mobile: kartu bergambar (tanpa hover). Desktop: baris dengan preview di kursor. */}
+        <div onMouseLeave={deactivate} className="md:border-t md:border-neutral-300">
+          {featured.map((project, index) => {
+            const active = modal.active && modal.index === index;
+            const dimmed = modal.active && modal.index !== index;
+
+            return (
+              <motion.div
+                key={project.slug}
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.7,
+                  delay: index * 0.06,
+                  ease: easing,
+                }}
+                className="mb-12 md:mb-0 md:border-b md:border-neutral-300"
+              >
+                <ProjectLink
+                  project={project}
+                  onMouseEnter={() => activate(index)}
+                  onFocus={() => activate(index)}
+                  onBlur={deactivate}
+                  className="block outline-none"
+                >
+                  {/* ----- MOBILE: kartu ----- */}
+                  <div className="md:hidden">
+                    <div
+                      className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden"
+                      style={{ backgroundColor: project.color }}
+                    >
+                      <div className="relative h-[68%] w-[78%] overflow-hidden shadow-lg">
+                        <Image
+                          src={project.image}
+                          alt={project.title}
+                          fill
+                          sizes="80vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    <h3 className="mt-5 text-[clamp(1.5rem,7vw,2rem)] leading-tight tracking-[-0.02em]">
+                      {project.title}
+                    </h3>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-neutral-300 pt-4 text-sm text-neutral-600">
+                      <span>{project.services}</span>
+                      <span>{project.year}</span>
+                    </div>
+                  </div>
+
+                  {/* ----- DESKTOP: baris ----- */}
+                  <div className="hidden md:flex md:items-center md:justify-between md:gap-6 md:py-12">
+                    <motion.h3
+                      animate={{
+                        x: active ? 16 : 0,
+                        opacity: dimmed ? 0.3 : 1,
+                      }}
+                      transition={{ duration: 0.5, ease: easing }}
+                      className="text-[4.5vw] font-normal leading-none tracking-[-0.04em]"
+                    >
+                      {project.title}
+                    </motion.h3>
+
+                    <motion.span
+                      animate={{
+                        x: active ? -16 : 0,
+                        opacity: dimmed ? 0.3 : 1,
+                      }}
+                      transition={{ duration: 0.5, ease: easing }}
+                      className="text-[15px] text-neutral-500"
+                    >
+                      {project.services}
+                    </motion.span>
+                  </div>
+                </ProjectLink>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* MORE WORK */}
+        <div className="mt-4 flex justify-center md:mt-20">
+          <Magnetic strength={0.35}>
+            <Link
+              href="/work"
+              label="Work"
+              className="group relative block overflow-hidden rounded-full border border-neutral-300 px-10 py-5 text-base md:px-12 md:py-6"
+            >
+              <span className="relative z-10 transition-colors duration-500 group-hover:text-white">
+                More work
+              </span>
+              <span className="absolute inset-0 translate-y-full bg-[#1C1D20] transition-transform duration-500 ease-out group-hover:translate-y-0" />
+            </Link>
+          </Magnetic>
+        </div>
+      </div>
+
+      {/* Preview yang mengikuti kursor + label "View" (desktop saja) */}
+      <ProjectModal
+        projects={featured}
+        active={modal.active}
+        index={modal.index}
+      />
+    </section>
+  );
+}
+===== components/SmoothScroll.jsx =====
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { ReactLenis, useLenis } from "lenis/react";
+import { cancelFrame, frame, useReducedMotion } from "framer-motion";
+
+/*
+  RASA SCROLL
+  -----------
+  LERP = seberapa cepat scroll "mengejar" tujuannya di setiap frame.
+  Makin KECIL = makin berat dan licin (meluncur lebih lama).
+
+    0.12   ringan
+    0.085  seimbang
+    0.065  berat   <- sekarang
+    0.05   sangat berat
+
+  WHEEL_MULTIPLIER = jarak per putaran roda mouse. 1 = bawaan, 0.9 = sedikit lebih pendek,
+  jadi gerakannya terasa lebih "tertahan".
+*/
+const LERP = 0.095;
+const WHEEL_MULTIPLIER = 0.9;
+
+export default function SmoothScroll({ children }) {
+  const lenisRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+
+  // Lenis ikut "detak" Framer Motion, bukan loop requestAnimationFrame sendiri.
+  // Dengan begitu animasi yang mengikuti scroll (paralaks, marquee, reveal footer)
+  // dan scroll itu sendiri selalu sinkron dalam satu frame, tidak saling mendahului.
+  useEffect(() => {
+    function update({ timestamp }) {
+      lenisRef.current?.lenis?.raf(timestamp);
+    }
+
+    frame.update(update, true);
+    return () => cancelFrame(update);
+  }, []);
+
+  const options = useMemo(
+    () => ({
+      autoRaf: false, // di-drive oleh frame Framer Motion di atas
+      lerp: LERP,
+      wheelMultiplier: WHEEL_MULTIPLIER,
+      // Orang yang mengaktifkan "kurangi gerakan" di sistemnya mendapat scroll biasa.
+      smoothWheel: !reduceMotion,
+      // Layar sentuh tetap memakai scroll bawaan browser (lebih natural di HP).
+      syncTouch: false,
+    }),
+    [reduceMotion]
+  );
+
+  return (
+    <ReactLenis root ref={lenisRef} options={options}>
+      {children}
+    </ReactLenis>
+  );
+}
+
+/*
+  KUNCI SCROLL
+  ------------
+  Dipakai saat ada lapisan penuh layar (menu, intro, transisi halaman).
+  Kenapa perlu: `overflow: hidden` di body hanya menahan scroll buatan pengguna,
+  sedangkan Lenis menggerakkan halaman lewat kode, jadi halaman di belakang
+  tetap bisa ter-scroll.
+
+  Pemakaian:  useScrollLock(true)   -> terkunci selama komponen tampil
+              useScrollLock(isOpen) -> terkunci hanya saat isOpen true
+
+  Penghitung `locks` memastikan kalau dua lapisan mengunci sekaligus
+  (misalnya menu + transisi), scroll baru jalan lagi setelah KEDUANYA lepas.
+*/
+let locks = 0;
+
+export function useScrollLock(locked) {
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (!lenis || !locked) return;
+
+    locks += 1;
+    lenis.stop();
+
+    return () => {
+      locks = Math.max(0, locks - 1);
+      if (locks === 0) lenis.start();
+    };
+  }, [lenis, locked]);
+}
+===== components/WorkGallery.jsx =====
+"use client";
+
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import Image from "next/image";
+
+const row1 = [
+  { title: "é", src: "/w1.png", color: "#E1E1E1" },
+  { title: "•", src: "/w2.png", color: "#D6D6D6" },
+  { title: "€", src: "/w3.png", color: "#E7E7E7" },
+  { title: "¥", src: "/w4.png", color: "#D4D4D4" },
+];
+
+const row2 = [
+  { title: "²", src: "/w5.png", color: "#212121" },
+  { title: "£", src: "/w6.png", color: "#EFEFEF" },
+  { title: "©", src: "/w7.png", color: "#DEDEDE" },
+  { title: "→", src: "/w8.png", color: "#2C2C2C" },
+];
+
+export default function WorkGallery() {
+  const container = useRef(null);
+
+  const { scrollYProgress } = useScroll({
+    target: container,
+    offset: ["start end", "end start"],
+  });
+
+  const x1 = useTransform(scrollYProgress, [0, 1], [0, -500]);
+  const x2 = useTransform(scrollYProgress, [0, 1], [0, 500]);
+
+  return (
+    <section
+      ref={container}
+      className="relative z-10 bg-[#f1f1f1] py-[15vh]"
+    >
+      <div className="flex flex-col gap-[3vw]">
+        <motion.div style={{ x: x1 }} className="flex gap-[3vw] w-[200vw] -ml-[10vw]">
+          {row1.map((p, i) => (
+            <ProjectCard key={`r1-${i}`} project={p} />
+          ))}
+        </motion.div>
+
+        <motion.div style={{ x: x2 }} className="flex gap-[3vw] w-[200vw] -ml-[40vw]">
+          {row2.map((p, i) => (
+            <ProjectCard key={`r2-${i}`} project={p} />
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectCard({ project }) {
+  return (
+    <motion.div className="relative w-[28vw] min-w-[380px] flex-shrink-0 group cursor-pointer">
+      <div
+        className="relative aspect-[16/9] flex items-center justify-center overflow-hidden rounded-sm"
+        style={{ backgroundColor: project.color }}
+      >
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-[80%] h-[80%] shadow-lg overflow-hidden rounded-sm"
+        >
+          <Image
+            src={project.src}
+            alt={project.title}
+            fill
+            className="object-cover"
+            sizes="30vw"
+          />
+        </motion.div>
+      </div>
+
+      <div className="mt-4 inline-block">
+        <motion.h3
+          whileHover={{ rotate: 360, scale: 1.2 }}
+          transition={{ duration: 0.6, ease: "backOut" }}
+          className="text-[2vw] font-medium text-black tracking-tight origin-center inline-block"
+        >
+          {project.title}
+        </motion.h3>
+      </div>
+    </motion.div>
+  );
+}
+===== components/WorkIntro.jsx =====
+
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+
+const easing = [0.76, 0, 0.24, 1];
+
+export default function WorkIntro({ onFinish }) {
+  const [dimension, setDimension] = useState({
+    width: 0,
+    height: 0,
+  });
+
+  const onFinishRef = useRef(onFinish);
+
+  // Selalu gunakan callback terbaru dari parent
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
+
+  // Mengambil ukuran layar dan menjalankan timer intro
+  useEffect(() => {
+    const updateDimension = () => {
+      setDimension({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
+    };
+
+    updateDimension();
+
+    window.addEventListener("resize", updateDimension);
+
+    const timeout = window.setTimeout(() => {
+      onFinishRef.current?.();
+    }, 1500);
+
+    return () => {
+      window.removeEventListener("resize", updateDimension);
+      window.clearTimeout(timeout);
+    };
+  }, []);
+
+  const { width, height } = dimension;
+
+  const initialPath = `
+    M0 0
+    L${width} 0
+    L${width} ${height}
+    Q${width / 2} ${height + 300} 0 ${height}
+    L0 0
+    Z
+  `;
+
+  const exitPath = `
+    M0 0
+    L${width} 0
+    L${width} ${height}
+    Q${width / 2} ${height} 0 ${height}
+    L0 0
+    Z
+  `;
+
+  return (
+    <motion.div
+      initial={{ y: 0 }}
+      exit={{ y: "-100%" }}
+      transition={{
+        duration: 1.2,
+        ease: easing,
+        delay: 0.15,
+      }}
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#1C1D20]"
+      aria-label="Loading Work page"
+      role="status"
+    >
+      {width > 0 && height > 0 && (
+        <>
+          {/* CENTER TITLE */}
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -35 }}
+            transition={{
+              duration: 0.7,
+              ease: [0.33, 1, 0.68, 1],
+            }}
+            className="relative z-[110] flex items-center gap-4"
+          >
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              transition={{
+                duration: 0.5,
+                ease: easing,
+              }}
+              className="h-2.5 w-2.5 rounded-full bg-white"
+            />
+
+            <h1 className="text-4xl font-light uppercase tracking-[0.18em] text-white sm:text-5xl md:text-6xl">
+              Work
+            </h1>
+          </motion.div>
+
+          {/* CURVED SVG TRANSITION */}
+          <svg
+            viewBox={`0 0 ${width} ${height + 300}`}
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            aria-hidden="true"
+          >
+            <motion.path
+              initial={{ d: initialPath }}
+              exit={{ d: exitPath }}
+              transition={{
+                duration: 1.2,
+                ease: easing,
+                delay: 0.15,
+              }}
+              fill="#1C1D20"
+            />
+          </svg>
+        </>
+      )}
+    </motion.div>
+  );
+}
+
+===== data/projects.js =====
+// Satu sumber data project untuk halaman /work.
+//
+// Cara baca penanda:
+//   // CEK    = aku menebak dari isi situs (footer, meta, dll). Pastikan benar.
+//   // GANTI  = tidak ada petunjuk sama sekali, isi sementara.
+//
+// Field:
+//   url   : link situs live. Selama `href` kosong, baris project membuka url ini di tab baru.
+//   href  : halaman detail di portofoliomu (misal "/work/duta-semesta"). Kalau diisi, mengalahkan `url`.
+//   tags  : dipakai tombol filter (All / Design / Development).
+//   image : screenshot. Yang baru dibuat oleh scripts/screenshots.mjs ke public/projects/.
+export const projects = [
+  {
+    slug: "duta-semesta",
+    title: "Duta Semesta",
+    location: "Jakarta, Indonesia", // CEK
+    services: "Design & Development",
+    year: "2026", // CEK (footer situs: 2026)
+    tags: ["Design", "Development"],
+    description:
+      "Website yayasan pendidikan yang mengajak relawan mengajar anak-anak lewat Taman Bacaan Masyarakat di Jakarta Timur, lengkap dengan pendaftaran relawan, login pengajar, dan chat AI.",
+    url: "https://dutasemesta.vercel.app/",
+    image: "/projects/duta-semesta.jpg",
+    color: "#E6ECEF", // GANTI (warna latar preview)
+  },
+  {
+    slug: "agung-toyota-riau",
+    title: "Agung Toyota - Riau",
+    location: "Pekanbaru, Riau",
+    services: "Design & Development",
+    year: "2026", // CEK (situs: "Update 2026")
+    tags: ["Design", "Development"],
+    description:
+      "Marketplace dealer resmi Agung Toyota Pekanbaru: katalog unit per kategori, pricelist, testimoni, dan tombol WhatsApp langsung ke sales executive.",
+    url: "https://dealertoyota-riau.com",
+    image: "/projects/agung-toyota-riau.jpg",
+    color: "#706D63",
+  },
+  {
+    slug: "kelas-menulis",
+    title: "Kelas Menulis",
+    location: "Indonesia", // GANTI
+    services: "Design & Development",
+    year: "2026", // CEK
+    tags: ["Design", "Development"],
+    description:
+      "Website kelas menulis buku bersama Andre Rianda: karya terbaru, metodologi, roadmap belajar, dan pendaftaran lewat WhatsApp.",
+    url: "https://kelas-menulis.vercel.app/",
+    image: "/projects/kelas-menulis.jpg",
+    color: "#EFEFEF",
+  },
+  {
+    slug: "baliko",
+    title: "Baliko Herbal Healthy Food",
+    location: "Bekasi, Indonesia",
+    services: "Design & Development",
+    year: "2026", // GANTI
+    tags: ["Design", "Development"],
+    description:
+      "Website produk minuman herbal, teh herbal, pemanis alami, dan camilan sehat dari bahan lokal.",
+    url: "https://baliko-website.vercel.app/",
+    image: "/projects/baliko.jpg",
+    color: "#DDE5D3", // GANTI
+  },
+  {
+    slug: "dokterkopi",
+    title: "DokterKopi",
+    location: "Jakarta, Indonesia",
+    services: "Design & Development",
+    year: "2026", // GANTI
+    tags: ["Design", "Development"],
+    description:
+      "Landing page coffee shop dengan cerita tempat, menu andalan, galeri suasana, dan info lokasi.",
+    url: "https://dokterkopi.vercel.app/",
+    image: "/projects/dokterkopi.jpg",
+    color: "#0B0B09", // dari theme-color situsnya
+  },
+  {
+    slug: "rastani-coffee",
+    title: "Rastani Coffee & Friends",
+    location: "Jakarta, Indonesia",
+    services: "Design & Development",
+    year: "2026", // GANTI
+    tags: ["Design", "Development"],
+    description:
+      "Landing page kedai kopi: cerita tempat, menu, suasana interior, dan lokasi.",
+    url: "https://rastani-coffe.vercel.app/",
+    image: "/projects/rastani-coffee.jpg",
+    color: "#E9DCC9", // GANTI
+  },
+  {
+    slug: "async-job-scout",
+    title: "Async Job Scout",
+    location: "Indonesia", // GANTI
+    services: "Development",
+    year: "2026", // GANTI
+    tags: ["Development"],
+    description:
+      "Platform ekstraksi lowongan kerja asinkron berbasis Event Loop Node.js, EventEmitter, dan pencatatan File System I/O otomatis.",
+    url: "https://async-jobscout.vercel.app/",
+    image: "/projects/async-job-scout.jpg",
+    color: "#111214", // GANTI
+  },
+  {
+    slug: "metanoia-journal",
+    title: "Metanoia Journal",
+    location: "Indonesia", // GANTI
+    services: "Design & Development",
+    year: "2026", // GANTI
+    tags: ["Design", "Development"],
+    description: "Website jurnal pemikiran digital.",
+    url: "https://metanoia-journal.vercel.app/",
+    image: "/projects/metanoia-journal.jpg",
+    color: "#EFEFEA", // GANTI
+  },
+  {
+    slug: "portofolio-fauziah",
+    title: "Fauziah N. Farhi",
+    location: "Indonesia", // GANTI
+    services: "Design & Development",
+    year: "2026", // CEK (footer situs: 2026)
+    tags: ["Design", "Development"],
+    description:
+      "Website portofolio desain grafis: brand identity, logo, font, poster, dan ilustrasi.",
+    url: "https://portofolio-fauziah.vercel.app/",
+    image: "/projects/portofolio-fauziah.jpg",
+    color: "#E7E1F0", // GANTI
+  },
+  {
+    slug: "ameera",
+    title: "Ameera",
+    location: "Indonesia", // GANTI
+    services: "Design & Development",
+    year: "2025", // CEK (footer situs: 2025)
+    tags: ["Design", "Development"],
+    description:
+      "Landing page meet up edukasi skincare gratis dari PT Ameera Laboratori Sinergi, dengan countdown dan formulir pendaftaran.",
+    url: "https://ameera-laboratory-sinergi.vercel.app/",
+    image: "/projects/ameera.jpg",
+    color: "#8C8C8C",
+  },
+  {
+    slug: "prodictor-ai",
+    title: "Prodictor AI",
+    location: "Indonesia", // GANTI
+    services: "Design & Development",
+    year: "2025", // GANTI
+    tags: ["Design", "Development"],
+    description: "Aplikasi prediksi bola berbasis AI.",
+    // url sengaja dikosongkan: https://raihanramadhan-prediksi-bola-ai.hf.space/ masih 404.
+    // Isi lagi setelah Space-nya hidup.
+    image: "/project2.png",
+    color: "#1C1D20",
+  },
+];
+===== data/site.js =====
+// Info yang dipakai lebih dari satu tempat. Ubah di sini saja.
+//
+// GANTI = isian sementara, pastikan benar sebelum dipublikasikan.
+export const site = {
+  name: "Raihan Ramadhan",
+  firstName: "Raihan",
+
+  // Email ini sama dengan yang dipakai di Footer.jsx. Ganti kalau mau alamat lain.
+  email: "raihanramadhan.contact@gmail.com",
+
+  phone: "+62 895-6030-05825",
+  // Format wa.me: kode negara + nomor, tanpa "+", spasi, atau "0" di depan.
+  whatsapp: "62895603005825",
+
+  location: "Jakarta, Indonesia",
+  status: "Available",
+  focus: (
+  <>
+    Fullstack Development
+    <br />
+    & DevOps Engineering
+  </>
+), // dari bagian About di beranda
+  experience: "2+ years", // dari bagian About di beranda
+
+  // Foto. Simpan filenya di folder public/, lalu tulis path-nya di sini.
+  //   avatar : foto bulat di halaman Contact (disarankan persegi, minimal 500x500)
+  //   photo  : foto lebar di halaman About (disarankan landscape, minimal 1400px lebar)
+  // Foto bulat dibuat otomatis dari hero1.png oleh: node scripts/make-avatar.mjs
+  // Hasilnya public/avatar.png. JALANKAN SKRIP ITU DULU, kalau tidak fotonya tidak akan muncul.
+  avatar: "/avatar.png",
+  // Posisi pemotongan: "x y" dalam persen. Hasil skrip sudah persegi, jadi biasanya cukup "50% 50%".
+  avatarPosition: "50% 50%",
+  photo: "/hero2.png",
+  // Posisi pemotongan foto About: "x y" dalam persen. "50% 30%" = tengah, agak ke atas.
+  // Kepala terpotong? kecilkan angka kedua ("50% 0%"). Kaki/badan bawah terpotong? besarkan ("50% 60%").
+  photoPosition: "50% 30%",
+
+  // Link tanpa parameter pelacak (utm_*, jplx) supaya bersih.
+  // Urutan: yang profesional dulu.
+  socials: [
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/in/muhammadraihanramadhan",
+    },
+    { label: "GitHub", href: "https://github.com/ChickenCurry123" },
+    { label: "Instagram", href: "https://www.instagram.com/raihan.adhan" },
+  ],
+};

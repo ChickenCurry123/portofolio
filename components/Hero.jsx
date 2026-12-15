@@ -10,6 +10,7 @@ import {
 } from "framer-motion";
 import { useRef, useEffect } from "react";
 import LocationPill from "@/components/LocationPill";
+import { useLanguage } from "@/components/LanguageProvider";
 
 /*
   RESPONSIF
@@ -21,6 +22,7 @@ import LocationPill from "@/components/LocationPill";
 */
 
 export default function Hero() {
+  const { t } = useLanguage();
   const container = useRef(null);
   const slider = useRef(null);
   const imageRef = useRef(null);
@@ -156,8 +158,8 @@ export default function Hero() {
           </svg>
 
           {/* Judul: dua baris di mobile, satu baris di desktop */}
-          <p className="text-[clamp(1.15rem,5vw,1.5rem)] font-normal leading-[1.15] tracking-[-0.01em] md:text-[48px] md:leading-[1.05]">
-            Designer &amp;<br className="md:hidden" /> Developer
+          <p className="max-w-[14ch] text-[clamp(1.15rem,5vw,1.5rem)] font-normal leading-[1.15] tracking-[-0.01em] md:max-w-none md:text-[48px] md:leading-[1.05]">
+            {t("hero.role")}
           </p>
         </motion.div>
       </div>

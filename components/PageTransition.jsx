@@ -18,6 +18,7 @@ import {
   useMotionValue,
 } from "framer-motion";
 import { useScrollLock } from "@/components/SmoothScroll";
+import { useLanguage } from "@/components/LanguageProvider";
 
 /**
  * Transisi antar halaman (satu overlay global, dipasang sekali di layout.js).
@@ -46,6 +47,11 @@ const COLOR = "#1C1D20";
 
 const LABELS = { work: "Work", about: "About", contact: "Contact" };
 
+// Nama kunci kamus ("home", "work", ...) untuk sebuah path: "/work/abc" -> "work".
+function navKey(pathname = "/") {
+  return pathname.split("/").filter(Boolean)[0] ?? "home";
+}
+
 // Label default dari path: "/" -> Home, "/work" -> Work, "/work/abc" -> Work.
 export function labelFor(pathname = "/") {
   const first = pathname.split("/").filter(Boolean)[0];
@@ -65,6 +71,7 @@ export const usePageTransition = () => useContext(PageTransitionContext);
 export function PageTransitionProvider({ children }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { tOr } = useLanguage();
 
   // Dibekukan saat pertama render: membuka langsung halaman selain beranda
   // (misalnya refresh di /work) berarti layar sudah tertutup sejak awal.
@@ -73,7 +80,8 @@ export function PageTransitionProvider({ children }) {
   const y = useMotionValue(startsCovered ? COVER : BELOW);
   const transform = useMotionTemplate`translateY(${y}%)`;
 
-  const [label, setLabel] = useState(labelFor(pathname));
+  // Label yang dipaksa dari klik (sudah diterjemahkan). Kalau kosong, label diturunkan dari path.
+  const [labelOverride, setLabelOverride] = useState(null);
   const [showLabel, setShowLabel] = useState(startsCovered);
   const [covered, setCovered] = useState(startsCovered);
   const [busy, setBusy] = useState(startsCovered);
@@ -107,7 +115,7 @@ export function PageTransitionProvider({ children }) {
       if (busyRef.current) return;
       busyRef.current = true;
       setBusy(true);
-      setLabel(nextLabel);
+      setLabelOverride(nextLabel);
       setCovered(true);
 
       // 1. Panel naik sampai menutupi layar
@@ -143,6 +151,11 @@ export function PageTransitionProvider({ children }) {
       cancelled = true;
     };
   }, [startsCovered, reveal]);
+
+  // Diturunkan saat render, jadi ikut berganti kalau bahasa berubah
+  // (misalnya saat halaman dibuka langsung di /work dan pilihan bahasa baru terbaca).
+  const label =
+    labelOverride ?? tOr(`navigation.${navKey(pathname)}`, labelFor(pathname));
 
   const value = useMemo(
     () => ({ navigate, covered, introDone, setIntroDone }),
@@ -208,6 +221,7 @@ export function PageTransitionProvider({ children }) {
  */
 export function TransitionLink({ href, label, onClick, children, ...props }) {
   const { navigate } = usePageTransition();
+  const { tOr } = useLanguage();
 
   const handleClick = (event) => {
     onClick?.(event);
@@ -228,7 +242,10 @@ export function TransitionLink({ href, label, onClick, children, ...props }) {
     if (target.pathname === window.location.pathname) return;
 
     event.preventDefault();
-    navigate(href, label ?? labelFor(target.pathname));
+    navigate(
+      href,
+      label ?? tOr(`navigation.${navKey(target.pathname)}`, labelFor(target.pathname))
+    );
   };
 
   return (

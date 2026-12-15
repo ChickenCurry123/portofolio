@@ -1,0 +1,244 @@
+{
+  "header": {
+    "copyright": "© Raihan Ramadhan",
+    "brand": "© Code By Raihan"
+  },
+  "navigation": {
+    "title": "Navegación",
+    "menu": "Menú",
+    "home": "Inicio",
+    "work": "Proyectos",
+    "about": "Sobre mí",
+    "contact": "Contacto",
+    "socials": "Redes sociales",
+    "language": "Idioma",
+    "openMenu": "Abrir menú"
+  },
+  "hero": {
+    "locatedIn": "Ubicado\nen\nIndonesia",
+    "role": "Diseñador y desarrollador",
+    "tagline": "Ayudando a las marcas a destacar en la era digital. Juntos estableceremos el nuevo statu quo. Sin rodeos, siempre a la vanguardia.",
+    "bio": "La combinación de mi pasión por el diseño, el código y la interacción me sitúa en un lugar único en el mundo del diseño web."
+  },
+  "quickInfo": {
+    "locationLabel": "Ubicación",
+    "locationValue": "Yakarta, ID",
+    "focusLabel": "Especialidad",
+    "focusValue": "Desarrollo fullstack e ingeniería DevOps",
+    "statusLabel": "Estado",
+    "statusValue": "Disponible",
+    "expLabel": "Exp.",
+    "expValue": "2+ años"
+  },
+  "sections": {
+    "aboutMe": "Sobre mí",
+    "recentWork": "Proyectos recientes",
+    "designAndDev": "Diseño y desarrollo",
+    "moreWork": "Más proyectos",
+    "letsWorkTogether": "Trabajemos\njuntos"
+  },
+  "footer": {
+    "edition": "© EDICIÓN 2026"
+  },
+  "portfolio": {
+    "tagline": "Diseño y código convertidos en productos reales.",
+    "filters": {
+      "all": "Todos",
+      "design": "Diseño",
+      "development": "Desarrollo"
+    },
+    "tableHeaders": {
+      "client": "Cliente",
+      "location": "Ubicación",
+      "services": "Servicios",
+      "year": "Año"
+    },
+    "listView": "Vista de lista",
+    "gridView": "Vista de cuadrícula",
+    "view": "Ver",
+    "previewAlt": "Vista previa de {title}"
+  },
+  "aboutSection": {
+    "headline": "Diseño y desarrollo\nsitios web que da gusto usar",
+    "description": "Ayudo a personas y marcas de todo el mundo a construir una identidad sólida en línea, con sitios web y aplicaciones diseñados a la medida de sus necesidades.",
+    "exploring": "Siempre explorando",
+    "getInTouch": "Ponte en contacto",
+    "whatIDo": "Lo que hago",
+    "locationLabel": "Ubicación",
+    "locationValue": "Yakarta, Indonesia",
+    "focusLabel": "Especialidad",
+    "focusValue": "Desarrollo fullstack\ne ingeniería DevOps",
+    "statusLabel": "Estado",
+    "statusValue": "Disponible",
+    "experienceLabel": "Experiencia",
+    "experienceValue": "2+ años",
+    "services": {
+      "design": {
+        "title": "Diseño",
+        "description": "Maquetación, tipografía y movimiento para marcas que buscan intención, no plantillas. Cada detalle se elige con criterio; nada queda por defecto."
+      },
+      "development": {
+        "title": "Desarrollo",
+        "description": "Construyo aplicaciones web rápidas y confiables, desde la interfaz hasta el backend, con código limpio, fácil de mantener y escalar."
+      },
+      "devops": {
+        "title": "DevOps",
+        "description": "Contenerizo, automatizo y despliego. Flujos de CI/CD, Docker e infraestructura autoalojada para garantizar entregas fluidas y sistemas estables."
+      }
+    }
+  },
+  "contactForm": {
+    "headline": "Cuéntame sobre\ntu proyecto",
+    "fields": {
+      "name": {
+        "label": "¿Cómo te llamas?",
+        "placeholder": "Tu nombre"
+      },
+      "email": {
+        "label": "¿Dónde puedo contactarte?",
+        "placeholder": "tu@correo.com"
+      },
+      "organization": {
+        "label": "¿Con quién trabajas?",
+        "placeholder": "Empresa u organización"
+      },
+      "services": {
+        "label": "¿En qué necesitas ayuda?",
+        "placeholder": "Diseño web, desarrollo web, …"
+      },
+      "message": {
+        "label": "Cuéntame sobre tu proyecto",
+        "placeholder": "Unas breves líneas sobre tu idea, plazo o presupuesto"
+      }
+    },
+    "errors": {
+      "name": "Dime cómo te llamas.",
+      "emailRequired": "Necesito tu correo para poder responderte.",
+      "emailInvalid": "Ese correo no parece válido.",
+      "message": "Escribe unas líneas sobre tu proyecto."
+    },
+    "submit": "¡Enviar!",
+    "sent": "WhatsApp debería abrirse en una pestaña nueva con tu mensaje listo para enviar. ¿No pasó nada? Escríbeme a",
+    "localTime": "Hora local",
+    "version": "Versión",
+    "contactDetails": "Datos de contacto",
+    "basedIn": "Ubicado en",
+    "versionValue": "2026 © Edición",
+    "whatsapp": {
+      "greeting": "Hola {firstName}, soy {name}",
+      "from": " de {organization}",
+      "looking": "Busco: {services}",
+      "email": "Correo: {email}"
+    }
+  },
+  "projectServices": {
+    "Design & Development": "Diseño y desarrollo",
+    "Development": "Desarrollo"
+  },
+  "projectDetail": {
+    "label": "Proyecto",
+    "close": "Cerrar",
+    "overview": "Resumen",
+    "highlights": "Lo más destacado",
+    "developer": "Desarrollador",
+    "designer": "Diseñador",
+    "services": "Servicios",
+    "year": "Año",
+    "location": "Ubicación",
+    "visit": "¡Visitar el sitio!",
+    "dialogLabel": "Detalles del proyecto: {title}",
+    "unavailableShort": "Sitio no disponible"
+  },
+  "projects": {
+    "duta-semesta": {
+      "overview": "Duta Semesta es una fundación educativa que invita a voluntarios a enseñar a niños a través de rincones de lectura comunitarios en el este de Yakarta. Construí el sitio web que convierte esa misión en acción: las personas pueden conocer los programas y registrarse como voluntarias, y los docentes tienen su propio espacio para iniciar sesión.",
+      "highlights": [
+        "Formulario de registro para que nuevos voluntarios se sumen en pocos pasos",
+        "Inicio de sesión y perfiles para los docentes",
+        "Un área de administración para gestionar los datos del sitio",
+        "Un asistente de chat con IA que responde las preguntas de los visitantes sobre la fundación"
+      ]
+    },
+    "agung-toyota-riau": {
+      "overview": "Un sitio tipo marketplace para el concesionario oficial Agung Toyota en Pekanbaru. Los visitantes pueden explorar la gama de vehículos, consultar precios y contactar a un asesor de ventas sin salir de la página.",
+      "highlights": [
+        "Catálogo de vehículos organizado por categoría",
+        "Lista de precios de cada modelo",
+        "Testimonios de clientes",
+        "Botón de WhatsApp que conecta directamente con un asesor de ventas"
+      ]
+    },
+    "kelas-menulis": {
+      "overview": "Un sitio web para un curso de escritura de libros dirigido por Andre Rianda. Presenta el método del curso, la ruta de aprendizaje y los trabajos más recientes, y permite inscribirse por WhatsApp.",
+      "highlights": [
+        "Explicación clara del método de enseñanza",
+        "Ruta de aprendizaje paso a paso",
+        "Muestra de los trabajos más recientes",
+        "Inscripción mediante un enlace directo de WhatsApp"
+      ]
+    },
+    "baliko": {
+      "overview": "Un sitio web para Baliko, una marca de Bekasi de bebidas herbales, tés herbales, endulzantes naturales y snacks saludables hechos con ingredientes locales.",
+      "highlights": [
+        "Vitrina de productos: bebidas herbales, tés, endulzantes naturales y snacks",
+        "Textos que cuentan la historia de los ingredientes locales y saludables",
+        "Una llamada a la acción clara para hacer un pedido"
+      ]
+    },
+    "dokterkopi": {
+      "overview": "Una landing page para DokterKopi, una cafetería en Yakarta. Crea ambiente con una pantalla de carga animada y luego presenta el lugar, su menú insignia, el espacio y cómo llegar.",
+      "highlights": [
+        "Pantalla de carga animada que marca el tono",
+        "La historia detrás del lugar",
+        "Lo más destacado del menú",
+        "Galería de fotos y datos de ubicación"
+      ]
+    },
+    "rastani-coffee": {
+      "overview": "Una landing page para Rastani Coffee & Friends, una cafetería en Yakarta, pensada para contar la historia del lugar y facilitar encontrarlo.",
+      "highlights": [
+        "La historia y el ambiente del lugar",
+        "Resumen del menú",
+        "Fotografía del interior y la atmósfera",
+        "Datos de ubicación"
+      ]
+    },
+    "async-job-scout": {
+      "overview": "Un rastreador de ofertas de empleo construido con Node.js. Funciona de forma asíncrona sobre el event loop, sin bloquear, y guarda un registro de todo lo que hace en el sistema de archivos.",
+      "highlights": [
+        "Rastreo asíncrono y sin bloqueo sobre el event loop de Node.js",
+        "Diseño orientado a eventos con EventEmitter",
+        "Resultados guardados en un archivo jobs.json",
+        "Cada acción registrada en activity.log",
+        "Una consola web para ejecutar un rastreo e inspeccionar el resultado"
+      ]
+    },
+    "metanoia-journal": {
+      "overview": "Un sitio web para un diario digital de ideas y reflexiones, diseñado para mantener el foco en la lectura.",
+      "highlights": [
+        "Diseño pensado para la lectura",
+        "Enlaces a los perfiles sociales del autor"
+      ]
+    },
+    "portofolio-fauziah": {
+      "overview": "Un sitio de portafolio para Fauziah N. Farhi, diseñadora gráfica, creado para presentar su trabajo de identidad de marca, logotipos, tipografía, afiches e ilustración.",
+      "highlights": [
+        "Secciones de identidad de marca, logotipos, tipografía, afiches e ilustración",
+        "Un diseño que deja que las obras sean las protagonistas",
+        "Una sección de contacto para nuevas consultas"
+      ]
+    },
+    "ameera": {
+      "overview": "Una landing page para un encuentro gratuito de educación sobre cuidado de la piel organizado por PT Ameera Laboratori Sinergi. Genera expectativa con una cuenta regresiva y convierte el interés en inscripciones con un formulario.",
+      "highlights": [
+        "Cuenta regresiva en vivo hasta el evento",
+        "Formulario de inscripción para los participantes",
+        "Datos claros del evento: qué es, cuándo es y por qué asistir"
+      ]
+    },
+    "prodictor-ai": {
+      "overview": "Una aplicación de predicción de fútbol con inteligencia artificial. La demo en vivo está alojada en Hugging Face Spaces y no está disponible temporalmente.",
+      "highlights": []
+    }
+  }
+}

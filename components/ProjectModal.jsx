@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const easing = [0.76, 0, 0.24, 1];
 
@@ -18,6 +19,7 @@ const easing = [0.76, 0, 0.24, 1];
  * `active` dan `index` saja.
  */
 export default function ProjectModal({ projects, active, index }) {
+  const { t } = useLanguage();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -73,7 +75,7 @@ export default function ProjectModal({ projects, active, index }) {
               <div className="relative h-[62%] w-[72%] overflow-hidden shadow-lg">
                 <Image
                   src={project.image}
-                  alt={`Preview ${project.title}`}
+                  alt={t("portfolio.previewAlt", { title: project.title })}
                   fill
                   sizes="300px"
                   className="object-cover"
@@ -92,7 +94,7 @@ export default function ProjectModal({ projects, active, index }) {
         transition={{ duration: 0.4, ease: easing }}
         className="pointer-events-none fixed z-50 hidden h-20 w-20 items-center justify-center rounded-full bg-[#455CE9] text-sm text-white md:flex"
       >
-        View
+        {t("portfolio.view")}
       </motion.div>
     </>
   );

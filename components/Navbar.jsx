@@ -4,18 +4,22 @@ import { motion, useMotionValue, useSpring, AnimatePresence, useScroll } from "f
 import { useRef, useState, useEffect } from "react";
 import { TransitionLink as Link } from "./PageTransition";
 import NavMenu from "./NavMenu";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useLanguage } from "./LanguageProvider";
 
+// `key` = nama di kamus bahasa (locales/*.json, bagian "navigation")
 const menuItems = [
-  { label: "Home", href: "/" },
-  { label: "Work", href: "/work" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" }
+  { key: "home", href: "/" },
+  { key: "work", href: "/work" },
+  { key: "about", href: "/about" },
+  { key: "contact", href: "/contact" },
 ];
 
 export default function Navbar({ dark = false }) {
   // dark = true untuk halaman berlatar terang (teks jadi gelap)
   const tone = dark ? "text-[#1C1D20]" : "text-white";
   const dotTone = dark ? "bg-[#1C1D20]" : "bg-white";
+  const { t } = useLanguage();
 
   const [active, setActive] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -40,31 +44,42 @@ export default function Navbar({ dark = false }) {
           >
             {/* LOGO SECTION */}
             <div className="md:translate-y-3">
-              <Link href="/" label="Home">
+              <Link href="/" label={t("navigation.home")}>
                 <MagneticLogo tone={tone} />
               </Link>
             </div>
 
             {/* NAV LINKS */}
-            <div className="hidden gap-12 translate-y-5 md:flex">
-              {menuItems.slice(1).map((item) => (
-                <Link key={item.label} href={item.href} label={item.label}>
-                  <MagneticItem label={item.label} active={active} setActive={setActive} tone={tone} dotTone={dotTone}>
-                    {item.label}
-                  </MagneticItem>
-                </Link>
-              ))}
+            <div className="relative hidden gap-12 translate-y-5 md:flex">
+              {menuItems.slice(1).map((item) => {
+                const label = t(`navigation.${item.key}`);
+                return (
+                  <Link key={item.key} href={item.href} label={label}>
+                    <MagneticItem label={label} active={active} setActive={setActive} tone={tone} dotTone={dotTone}>
+                      {label}
+                    </MagneticItem>
+                  </Link>
+                );
+              })}
+
+              {/* Tombol bahasa: melayang di kiri "Work" (absolute), jadi tidak
+                  menambah lebar barisan dan link tidak bergeser dari posisi semula. */}
+              <LanguageSwitcher
+                tone={tone}
+                dotTone={dotTone}
+                className="absolute right-full top-1/2 mr-12 -translate-y-1/2"
+              />
             </div>
 
             {/* MOBILE: satu tombol "Menu" menggantikan tiga link */}
             <button
               type="button"
               onClick={() => setIsOpen(true)}
-              aria-label="Buka menu"
+              aria-label={t("navigation.openMenu")}
               className={`flex items-center gap-2 text-base font-medium md:hidden ${tone}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${dotTone}`} />
-              Menu
+              {t("navigation.menu")}
             </button>
           </motion.nav>
         )}

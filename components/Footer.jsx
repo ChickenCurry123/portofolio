@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useScroll, useTransform, motion, useSpring } from "framer-motion";
 import Image from "next/image";
 import { site } from "@/data/site";
+import { useLanguage } from "./LanguageProvider";
 
 // Satu sumber untuk email: teks yang tampil dan link mailto selalu sama.
 // Ganti dengan alamat yang kamu mau dipakai.
@@ -42,6 +43,7 @@ function Magnetic({ children, className }) {
 }
 
 export default function Footer({ curveColor = COLOR_ABOVE }) {
+  const { t } = useLanguage();
   const container = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -104,7 +106,13 @@ export default function Footer({ curveColor = COLOR_ABOVE }) {
               />
             </div>
             <h2 className="text-[clamp(2.25rem,10vw,8rem)] leading-[0.9] font-light">
-              Let&apos;s work <br /> together
+              {t("sections.letsWorkTogether")
+                .split("\n")
+                .map((line, i) => (
+                  <span key={i} className="block">
+                    {line}
+                  </span>
+                ))}
             </h2>
           </div>
 
@@ -154,7 +162,7 @@ export default function Footer({ curveColor = COLOR_ABOVE }) {
             ))}
           </div>
           <div className="md:text-right">
-            <p className="opacity-40 mb-1">© 2026 EDITION</p>
+            <p className="opacity-40 mb-1">{t("footer.edition")}</p>
             <p className="text-white font-medium uppercase">
               Raihan Ramadhan
             </p>

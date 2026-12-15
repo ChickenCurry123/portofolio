@@ -2,8 +2,14 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function LocationPill() {
+  const { t } = useLanguage();
+
+  // "Located\nin\nIndonesia" -> tiga baris; baris terakhir (nama negara) lebih tipis
+  const lines = t("hero.locatedIn").split("\n");
+
   return (
     <div className="relative -top-4">
       <div
@@ -19,9 +25,14 @@ export default function LocationPill() {
       >
         {/* TEXT */}
         <div className="text-[18px] leading-tight font-medium">
-          Located <br />
-          in <br />
-          <span className="font-normal">Indonesia</span>
+          {lines.map((line, index) => (
+            <span
+              key={index}
+              className={index === lines.length - 1 ? "block font-normal" : "block"}
+            >
+              {line}
+            </span>
+          ))}
         </div>
 
         {/* GLOBE CONTAINER */}
@@ -32,7 +43,7 @@ export default function LocationPill() {
             rounded-full
             flex items-center justify-center
             shrink-0
-            overflow-hidden 
+            overflow-hidden
             relative
           "
         >
@@ -40,16 +51,17 @@ export default function LocationPill() {
             animate={{ rotate: 360 }}
             transition={{
               repeat: Infinity,
-              duration: 12, // Diperlambat sedikit agar lebih elegan
+              duration: 12,
               ease: "linear",
             }}
             className="relative w-full h-full"
           >
             <Image
               src="/bumi.png"
-              alt="Bumi"
+              alt=""
               fill
-              className="object-cover p-1" // p-1 memberikan sedikit border agar tidak terlalu mepet
+              sizes="80px"
+              className="object-cover p-1"
               priority
             />
           </motion.div>

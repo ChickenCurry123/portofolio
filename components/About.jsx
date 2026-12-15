@@ -12,12 +12,14 @@ import {
 
 import { useRef, useState, useEffect } from "react";
 import { TransitionLink } from "@/components/PageTransition";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function About() {
   const container = useRef(null);
 
-  const phrase =
-    "Helping brands to stand out in the digital age. Together we will set the new status quo. No nonsense, always on the cutting edge.";
+  const { t } = useLanguage();
+
+  const phrase = t("hero.tagline");
 
   const words = phrase.split(" ");
 
@@ -192,7 +194,7 @@ export default function About() {
             whitespace-nowrap
           "
         >
-          About
+          {t("navigation.about")}
         </span>
       </motion.div>
 
@@ -329,9 +331,7 @@ export default function About() {
                   italic
                 "
               >
-                The combination of my passion for design,
-                code & interaction positions me in a unique
-                place in the web design world.
+                {t("hero.bio")}
               </p>
 
 
@@ -350,10 +350,10 @@ export default function About() {
               >
 
                 {[
-                  ["Location", "Jakarta, ID"],
-                  ["Focus", "Fullstack Development & DevOps Engineering "],
-                  ["Status", "Available"],
-                  ["Exp.", "2+ Years"],
+                  [t("quickInfo.locationLabel"), t("quickInfo.locationValue")],
+                  [t("quickInfo.focusLabel"), t("quickInfo.focusValue")],
+                  [t("quickInfo.statusLabel"), t("quickInfo.statusValue")],
+                  [t("quickInfo.expLabel"), t("quickInfo.expValue")],
                 ].map(([label, value]) => (
 
                   <div
@@ -396,7 +396,7 @@ export default function About() {
 
               <TransitionLink
                 href="/about"
-                label="About"
+                label={t("navigation.about")}
                 className="block w-fit"
               >
               <motion.div
@@ -455,7 +455,7 @@ export default function About() {
                     text-[18px]
                   "
                 >
-                  About me
+                  {t("sections.aboutMe")}
                 </span>
 
               </motion.div>
