@@ -240,5 +240,10 @@
       "overview": "Una aplicación de predicción de fútbol con inteligencia artificial. La demo en vivo está alojada en Hugging Face Spaces y no está disponible temporalmente.",
       "highlights": []
     }
+  },
+  "notFound": {
+    "title": "Esta página se perdió",
+    "text": "La página que buscas no existe o cambió de lugar.",
+    "back": "Volver al inicio"
   }
 }

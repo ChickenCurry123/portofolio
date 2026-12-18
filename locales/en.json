@@ -240,5 +240,10 @@
       "overview": "An AI-powered football prediction app. The live demo is hosted on Hugging Face Spaces and is temporarily unavailable.",
       "highlights": []
     }
+  },
+  "notFound": {
+    "title": "This page got lost",
+    "text": "The page you're looking for doesn't exist or has moved.",
+    "back": "Back home"
   }
 }
