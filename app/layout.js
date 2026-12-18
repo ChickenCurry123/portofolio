@@ -4,6 +4,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { PageTransitionProvider } from "@/components/PageTransition";
 import { ProjectDetailProvider } from "@/components/ProjectDetail";
+import { SITE_URL, SITE_NAME, DEFAULT_TITLE, pageMetadata } from "@/data/seo";
 
 const neueMontreal = localFont({
   src: [
@@ -27,9 +28,18 @@ const neueMontreal = localFont({
   display: "swap",
 });
 
+// Metadata bawaan seluruh situs. Halaman lain (About, Contact, Work) menimpanya
+// dengan pageMetadata() miliknya sendiri. Semua pengaturan ada di data/seo.js.
 export const metadata = {
-  title: "Raihan Ramadhan — Creative Developer",
-  description: "Portfolio of Raihan Ramadhan",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME }],
+  ...pageMetadata({ title: DEFAULT_TITLE, path: "/" }),
+};
+
+// Warna bilah alamat browser di HP (Chrome Android) mengikuti warna situs
+export const viewport = {
+  themeColor: "#1C1D20",
 };
 
 export default function RootLayout({ children }) {
