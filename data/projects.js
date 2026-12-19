@@ -10,6 +10,19 @@
 //   tags  : dipakai tombol filter (All / Design / Development).
 //   image : screenshot. Yang baru dibuat oleh scripts/screenshots.mjs ke public/projects/.
 export const projects = [
+    {
+    slug: "portal-lowongan",
+    title: "Portal Lowongan",
+    location: "Indonesia",
+    services: "Design & Development",
+    year: "2026",
+    tags: ["Design", "Development"],
+    description:
+      "Portal lowongan kerja, magang, info CPNS, dan beasiswa dari seluruh Indonesia dalam satu tempat, dengan pencarian, filter tipe, dan halaman detail untuk setiap lowongan.",
+    url: "https://portal-lowongan-eta.vercel.app/",
+    image: "/projects/portal-lowongan.jpg",
+    color: "#E8EEF5", // GANTI: warna latar preview, sesuaikan dengan situsnya
+  },
   {
     slug: "duta-semesta",
     title: "Duta Semesta",

@@ -15,6 +15,7 @@ import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
 const targets = [
+  { slug: "portal-lowongan", url: "https://portal-lowongan-eta.vercel.app/", wait: 4000 },
   { slug: "agung-toyota-riau", url: "https://dealertoyota-riau.com", wait: 4000 },
   { slug: "kelas-menulis", url: "https://kelas-menulis.vercel.app/", wait: 4000 },
   { slug: "ameera", url: "https://ameera-laboratory-sinergi.vercel.app/", wait: 4000 },

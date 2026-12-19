@@ -150,6 +150,16 @@
     "unavailableShort": "Live site unavailable"
   },
   "projects": {
+    "portal-lowongan": {
+      "overview": "Portal Lowongan brings job openings, internships, civil-service (CPNS) announcements and scholarships from across Indonesia into one place. Visitors can search, filter by type, sort by newest or soonest closing date, and open a dedicated page for every listing.",
+      "highlights": [
+        "Four categories in one place: jobs, internships, CPNS and scholarships",
+        "Search, type filters and sorting by newest or soonest to close",
+        "A dedicated detail page for every listing",
+        "A \"Closing soon\" section with day-by-day countdowns",
+        "Listings collected from various sources and refreshed regularly"
+      ]
+    },
     "duta-semesta": {
       "overview": "Duta Semesta is an education foundation that invites volunteers to teach children through community reading corners in East Jakarta. I built the website that turns that mission into action: people can learn about the programs and register as volunteers, and teachers get their own place to sign in.",
       "highlights": [
