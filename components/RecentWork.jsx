@@ -15,6 +15,7 @@ const easing = [0.76, 0, 0.24, 1];
 // Project yang tampil di beranda, sesuai urutan di sini.
 // Isi dengan `slug` dari data/projects.js. Mau ganti? Tinggal ubah daftar ini.
 const featuredSlugs = [
+  "portal-lowongan",
   "duta-semesta",
   "agung-toyota-riau",
   "kelas-menulis",

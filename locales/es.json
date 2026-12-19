@@ -150,6 +150,16 @@
     "unavailableShort": "Sitio no disponible"
   },
   "projects": {
+    "portal-lowongan": {
+      "overview": "Portal Lowongan reúne en un solo lugar ofertas de empleo, prácticas, convocatorias de la función pública (CPNS) y becas de toda Indonesia. Los visitantes pueden buscar, filtrar por tipo, ordenar por lo más reciente o por lo que cierra antes, y abrir una página propia para cada oferta.",
+      "highlights": [
+        "Cuatro categorías en un solo lugar: empleos, prácticas, CPNS y becas",
+        "Búsqueda, filtros por tipo y orden por más reciente o próximo a cerrar",
+        "Una página de detalle para cada oferta",
+        "Una sección «Cierra pronto» con cuenta regresiva en días",
+        "Ofertas recopiladas de varias fuentes y actualizadas con regularidad"
+      ]
+    },
     "duta-semesta": {
       "overview": "Duta Semesta es una fundación educativa que invita a voluntarios a enseñar a niños a través de rincones de lectura comunitarios en el este de Yakarta. Construí el sitio web que convierte esa misión en acción: las personas pueden conocer los programas y registrarse como voluntarias, y los docentes tienen su propio espacio para iniciar sesión.",
       "highlights": [
