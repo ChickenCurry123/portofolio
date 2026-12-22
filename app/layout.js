@@ -35,6 +35,10 @@ export const metadata = {
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
   ...pageMetadata({ title: DEFAULT_TITLE, path: "/" }),
+  // Verifikasi Google Search Console. Jangan dihapus.
+  verification: {
+    google: "CIdpgviFr5V4wAAJq-qfaEQlNFxVjI1YSz1AA6-KOn0",
+  },
 };
 
 // Warna bilah alamat browser di HP (Chrome Android) mengikuti warna situs
